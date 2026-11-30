@@ -19,10 +19,28 @@ service_account*.json
 .antigravity/secrets*
 .antigravity/logs*
 .antigravity/*.json
+# Python & Virtualenv
 *.egg-info/
 build/
 dist/
 __pycache__/
+*.py[cod]
+*$py.class
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Bulky Video & Audio Renders (Keep repo light)
+*.mp4
+*.mp3
+*.wav
+*.avi

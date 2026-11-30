@@ -67,10 +67,22 @@ Measured on CPU after security hardening (`tests/test_adversarial_suite.py` & `s
 
 | Check / Benchmark | Measured Result | Gate / Baseline |
 | :--- | :--- | :--- |
-| **Tier 1 Exact Loop Interception** | `0.0883 ms` | `< 1.0 ms` |
-| **Hot-Path p50 / p95 / p99** | `4.40 ms` / `9.96 ms` / `14.83 ms` | p95 `< 15.0 ms` (`15.26x` faster vs `152 ms` GPU SLM) |
-| **Adversarial Suite (`pytest -v`)** | `16/16` passed (`0` warnings) | `100%` pass |
-| **Static Analysis & Security** | `ruff`: `0` · `pyright`: `0` · `bandit`: `0` High/Med · `pip-audit`: `0` CVEs | Clean zero-error gate |
+| **Tier 1 Exact Loop Interception** | `0.0146 ms` (Linux CI) / `0.0244 ms` (local) | `< 1.0 ms` |
+| **Hot-Path p50 / p95 / p99 (Linux CI)** | `1.32 ms` / `1.44 ms` / `1.54 ms` | p95 `< 15.0 ms` (`105.54x` faster vs `152 ms` GPU SLM) |
+| **Adversarial Suite (`pytest -v`)** | `18/18` passed (`0` warnings) | `100%` pass |
+| **Live Cloud Run Status** | `100/100` HTTP 200 OK (`0.00%` error rate, p50 `93.77 ms`, p95 `125.31 ms`) | Live in `asia-south1` |
+| **Static Analysis & Security** | `ruff`: `0` · `mypy/pyright`: `0` · `bandit`: `0` High/Med · `pip-audit`: `0` CVEs | Clean zero-error gate |
+
+---
+
+## Strategic Dossiers & Presentation Assets
+
+For investors, ecosystem partners, and Google Cloud AI-First program diligence:
+
+- **Executive Pitch Deck (v2):** [`pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pptx`](pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pptx) & [`pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pdf`](pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pdf) (10 widescreen slides, verified telemetry, competitive battlecards).
+- **Google for Startups Cloud Program Dossier:** [`TraceOps_AI_Google_Startup_Cloud_Program_Dossier.pdf`](TraceOps_AI_Google_Startup_Cloud_Program_Dossier.pdf) (3-page executive technical brief for Google Cloud AI-First $350K credits application).
+- **Unicorn Market & Competitor Battlecard (2026–2035):** [`docs/strategy/UNICORN_MARKET_AND_COMPETITOR_DOSSIER.md`](docs/strategy/UNICORN_MARKET_AND_COMPETITOR_DOSSIER.md) (Deep dive on LangSmith $3B, Dynatrace/Arize $915M, Langfuse AI Gateway, unit economics, and unicorn ARR roadmap).
+- **Founder Strategic Gaps & Network Playbook:** [`docs/strategy/ADVANTAGES_GAPS_AND_NETWORK_PLAYBOOK.md`](docs/strategy/ADVANTAGES_GAPS_AND_NETWORK_PLAYBOOK.md) (30-day technical gap execution plan, Google Cloud co-sell playbook for Harsh Sharma and Enisha Kalita).
 
 ---
 
