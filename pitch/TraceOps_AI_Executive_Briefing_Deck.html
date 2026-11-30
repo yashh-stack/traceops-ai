@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceOps AI: Master Investor & Google Ecosystem Deck v2</title>
+    <style>
+        :root {
+            --bg: #0F172A;
+            --card: #1E293B;
+            --border: #334155;
+            --primary: #1A73E8;
+            --cyan: #38BDF8;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --green: #22C55E;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 30px; display: flex; flex-direction: column; align-items: center; }
+        .deck-container { max-width: 1100px; width: 100%; display: flex; flex-direction: column; gap: 24px; }
+        .slide { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5); }
+        .header-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--cyan); letter-spacing: 1px; margin-bottom: 6px; }
+        .slide-title { font-size: 26px; font-weight: 800; color: #FFFFFF; margin-bottom: 6px; }
+        .slide-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.4; }
+        .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .bullet-list li { font-size: 14px; line-height: 1.5; color: #E2E8F0; padding-left: 20px; position: relative; }
+        .bullet-list li::before { content: "•"; position: absolute; left: 0; color: var(--cyan); font-weight: bold; font-size: 18px; line-height: 1; top: 1px; }
+        .badge-bar { background: rgba(26, 115, 232, 0.1); border: 1px solid var(--primary); border-radius: 8px; padding: 10px 16px; font-size: 12px; font-weight: 600; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .metric-card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .metric-val { font-size: 22px; font-weight: 800; color: var(--cyan); }
+        .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="deck-container">
+        <!-- Slide 1 -->
+        <div class="slide">
+            <div class="header-tag">Enterprise Multi-Agent Runtime Governance</div>
+            <div class="slide-title">TraceOps AI</div>
+            <div class="slide-subtitle">Sub-15 ms In-Process CPU Circuit-Breaker for Autonomous Agent Fleets</div>
+            <div class="metrics-grid">
+                <div class="metric-card"><div class="metric-val">1.44 ms</div><div class="metric-label">Linux CI p95 Hot-Path</div></div>
+                <div class="metric-card"><div class="metric-val">0.0244 ms</div><div class="metric-label">Tier-1 Loop Interception</div></div>
+                <div class="metric-card"><div class="metric-val">105.54x</div><div class="metric-label">Speedup vs. 152 ms SLM</div></div>
+                <div class="metric-card"><div class="metric-val">0.00%</div><div class="metric-label">Cloud Run Error Rate</div></div>
+            </div>
+            <ul class="bullet-list">
+                <li><b>Architectural Law:</b> "LLMs advise; the deterministic state machine decides."</li>
+                <li>Pairs an Apache 2.0 in-process CPU guard with asynchronous Gemini 3.5 Flash Lite evaluation and native Google Cloud Trace export.</li>
+                <li><b>Founder:</b> Yash Sharma (Alwar/Jaipur, India) | <b>Team:</b> Deterministic Systems | Live on Cloud Run in asia-south1.</li>
+            </ul>
+            <div class="badge-bar">⚡ Verified Production Proof: 1.44 ms Linux CI p95 · 18/18 pytest passing · Zero CVEs</div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+            <div class="header-tag">Synchronous Failures vs. Post-Hoc Visibility</div>
+            <div class="slide-title">The Autonomous Agent Reliability Crisis</div>
+            <div class="slide-subtitle">Agents fail in flight; existing observability tools only record the damage after token burn.</div>
+            <ul class="bullet-list">
+                <li><b>Recursive Tool-Call Storms:</b> Minor API schema errors send agents into 10+ identical retry loops, burning hundreds of dollars in seconds.</li>
+                <li><b>Post-Hoc Blindness:</b> Incumbent tools (LangSmith, Langfuse, Arize) log traces after the rogue action has executed.</li>
+                <li><b>The 152 ms Latency Trap:</b> Traditional model-based guardrails (NeMo, Guardrails AI) add ~152 ms per turn, destroying real-time SLAs.</li>
+                <li><b>Gartner Warning:</b> Projects 40% of enterprise agents will be decommissioned by 2027 due to governance failures.</li>
+            </ul>
+            <div class="badge-bar">⚡ 83% of Enterprises Fear Unintended Agent Consequences (Cisco/Splunk 2026)</div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+            <div class="header-tag">2026 Competitive Matrix</div>
+            <div class="slide-title">TraceOps AI vs. Incumbent Ecosystem</div>
+            <div class="slide-subtitle">Upstream in-process deterministic execution vs. post-hoc APMs and heavy GPU guardrails.</div>
+            <ul class="bullet-list">
+                <li><b>vs. LangSmith ($3B Nov 2026) & Langfuse (ClickHouse Nov 2026):</b> Post-hoc tracing only. TraceOps halts loops upstream in 1.44 ms and forwards clean OTel spans.</li>
+                <li><b>vs. Arize AI ($915M Dynatrace acquisition) & Datadog:</b> Heavy APM footprint with high span costs. TraceOps stops loop storms at source, preventing thousands in APM waste.</li>
+                <li><b>vs. NVIDIA NeMo & Guardrails AI:</b> Heavy SLMs injecting ~152 ms latency. TraceOps runs in 1.44 ms on CPU with zero GPU cost.</li>
+                <li><b>vs. LiteLLM & Portkey Gateways:</b> Network proxies blind to in-process tool loops. TraceOps guards Python memory and tool execution directly.</li>
+            </ul>
+            <div class="badge-bar">⚡ The Only Sub-15 ms In-Process CPU Circuit Breaker for Autonomous Agents</div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide">
+            <div class="header-tag">Strategic Google Ecosystem Co-Sell</div>
+            <div class="slide-title">Google Cloud & AI-First Program Alignment</div>
+            <div class="slide-subtitle">TraceOps de-risks enterprise production adoption of Gemini, Cloud Run, and ADK.</div>
+            <ul class="bullet-list">
+                <li><b>Gemini Consumption:</b> Consumes Gemini 3.5 Flash Lite for asynchronous root-cause evaluations and Gemini 3.8 Flash for offline policy centroid generation.</li>
+                <li><b>Serverless Infrastructure:</b> Runs on Google Cloud Run in asia-south1 with Cloud SQL (pgvector) and direct Google Cloud Trace streaming.</li>
+                <li><b>Enterprise Security:</b> Implements keyless GitHub Actions OIDC Workload Identity Federation (WIF), eliminating long-lived service account JSON keys.</li>
+                <li><b>Target Google Programs:</b> Google for Startups Cloud Program (AI-First: up to $350K credits), Google for Startups Accelerator: India, and Accel Atoms + Google AI Futures Fund ($2M co-investment).</li>
+            </ul>
+            <div class="badge-bar">⚡ Native Google Cloud Trace & Gemini Integration · Keyless Cloud Run Deployment</div>
+        </div>
+    </div>
+</body>
+</html>
