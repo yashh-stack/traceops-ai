@@ -10,7 +10,17 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [
-    { name = "TraceOps AI Team" }
+    { name = "Yash Sharma" }
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Monitoring",
 ]
 dependencies = [
     "pydantic>=2.10",
@@ -40,6 +50,12 @@ dev = [
 dashboard = [
     "streamlit>=1.35.0"
 ]
+
+[project.urls]
+Homepage = "https://traceops.ai"
+Repository = "https://github.com/yashh-stack/traceops-ai"
+Issues = "https://github.com/yashh-stack/traceops-ai/issues"
+"Live Engine" = "https://traceops-ai-engine-5l2wymqnga-el.a.run.app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

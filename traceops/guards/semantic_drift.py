@@ -9,6 +9,7 @@ centroids backed by PostgreSQL + pgvector (with an in-memory fallback cache for 
 from __future__ import annotations
 import hashlib
 import logging
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
@@ -54,19 +55,27 @@ class SemanticDriftScorer:
         self.db_url = db_url
 
         # In-memory centroid cache: goal_category -> normalized centroid vector
+        self._centroid_lock = threading.Lock()
         self._centroid_cache: Dict[str, np.ndarray] = {}
         self._load_fallback_centroids()
 
     def _load_fallback_centroids(self) -> None:
         """Populate golden trajectory centroids from domain corpus."""
+        initial_cache: Dict[str, np.ndarray] = {}
         for scenario, corpus in DEFAULT_SCENARIO_CORPUS.items():
-            self._centroid_cache[scenario] = self.embed_step_in_process(corpus)
+            initial_cache[scenario] = self.embed_step_in_process(corpus)
+        with self._centroid_lock:
+            self._centroid_cache = initial_cache
 
     def set_golden_centroid(self, scenario: str, centroid: List[float]) -> None:
-        """Register or update a golden trajectory centroid dynamically."""
+        """Register or update a golden trajectory centroid dynamically via atomic CoW dict swap."""
         arr = np.array(centroid, dtype=np.float32)
         norm = np.linalg.norm(arr)
-        self._centroid_cache[scenario] = arr / (norm if norm > 0 else 1.0)
+        normalized = arr / (norm if norm > 0 else 1.0)
+        with self._centroid_lock:
+            new_cache = dict(self._centroid_cache)
+            new_cache[scenario] = normalized
+            self._centroid_cache = new_cache
 
     def embed_step_in_process(self, text: str) -> np.ndarray:
         """
@@ -110,7 +119,9 @@ class SemanticDriftScorer:
             cosine_similarity (-1.0 to 1.0).
         Execution budget: <1 ms.
         """
-        target_centroid = self._centroid_cache.get(scenario, self._centroid_cache["default"])
+        # Lock-free read via local reference to immutable-by-convention CoW dict
+        cache = self._centroid_cache
+        target_centroid = cache.get(scenario, cache["default"])
         step_vec = self.embed_step_in_process(current_step_text)
 
         # If step_vec is zero vector (empty tokens), return neutral drift 0.20

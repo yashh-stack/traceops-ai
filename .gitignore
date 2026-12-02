@@ -44,3 +44,8 @@ Thumbs.db
 *.mp3
 *.wav
 *.avi
+
+# Next.js / Node artifacts
+web/node_modules/
+web/.next/
+web/out/

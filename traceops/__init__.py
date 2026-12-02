@@ -10,7 +10,7 @@ from traceops.guards.deterministic import DeterministicGuard, Tier1Violation
 from traceops.guards.semantic_drift import SemanticDriftScorer
 from traceops.otel_exporter import TraceOpsOtelEmitter
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "CircuitBreaker",
     "CircuitBreakerError",

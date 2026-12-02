@@ -2,7 +2,8 @@
 # Serves Streamlit Control Room HUD on $PORT (8080) with background FastAPI proxy on 8000
 # Target architecture: linux/amd64
 
-FROM python:3.12-slim AS builder
+# Pinned base image tag (verify/update digest via: docker buildx imagetools inspect python:3.12.8-slim-bookworm)
+FROM python:3.12.8-slim-bookworm AS builder
 
 WORKDIR /app
 
@@ -19,8 +20,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt && \
     pip install --no-cache-dir --no-deps .
 
-# Final lightweight non-root runner image
-FROM python:3.12-slim AS runner
+# Final lightweight non-root runner image (pinned tag; verify digest via docker buildx imagetools inspect)
+FROM python:3.12.8-slim-bookworm AS runner
 
 WORKDIR /app
 
