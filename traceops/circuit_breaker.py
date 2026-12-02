@@ -47,11 +47,15 @@ class CircuitBreaker:
         warn_threshold: float = 0.40,
         allowed_tools: Optional[Set[str]] = None,
         tool_schemas: Optional[Dict[str, Type[BaseModel]]] = None,
+        fail_open_tier2: Optional[bool] = None,
         fail_open_tier3: Optional[bool] = None,
         otel_emitter: Optional[TraceOpsOtelEmitter] = None,
     ):
         settings = get_settings()
         self.mode: Literal["shadow", "enforce"] = mode
+        self.fail_open_tier2: bool = (
+            fail_open_tier2 if fail_open_tier2 is not None else settings.fail_open_tier2
+        )
         self.fail_open_tier3: bool = (
             fail_open_tier3 if fail_open_tier3 is not None else settings.fail_open_tier3
         )
@@ -116,12 +120,27 @@ class CircuitBreaker:
             tier1_details = v.details
 
         # Step 2: Tier-2 Semantic Drift Scorer (<5 ms)
-        eval_text = f"{tool_name} {arguments} {step_context}".strip()
-        drift_res = self.drift_scorer.evaluate_drift(eval_text, scenario=scenario)
-
-        tier2_status = drift_res["status"]
-        drift_score = drift_res["drift_score"]
-        drift_message = drift_res["message"]
+        tier2_degraded = False
+        tier2_error_msg: Optional[str] = None
+        try:
+            eval_text = f"{tool_name} {arguments} {step_context}".strip()
+            drift_res = self.drift_scorer.evaluate_drift(eval_text, scenario=scenario)
+            tier2_status = drift_res["status"]
+            drift_score = drift_res["drift_score"]
+            drift_message = drift_res["message"]
+        except Exception as exc:
+            tier2_degraded = True
+            tier2_error_msg = redact_string(str(exc))
+            if not self.fail_open_tier2:
+                logger.error("Tier-2 semantic drift failed (fail-closed): %s", tier2_error_msg)
+                tier2_status = "HALT"
+                drift_score = 1.0
+                drift_message = f"Tier-2 semantic drift failure (fail-closed): {tier2_error_msg}"
+            else:
+                logger.warning("Tier-2 semantic drift failed (fail-open active): %s", tier2_error_msg)
+                tier2_status = "ALLOW"
+                drift_score = 0.0
+                drift_message = f"Tier-2 degraded (fail-open): {tier2_error_msg}"
 
         # Step 3: Tier-3 Deterministic LangGraph State Machine (<2 ms)
         initial_state: CircuitState = {
@@ -171,19 +190,21 @@ class CircuitBreaker:
                 reason=safe_reason,
                 estimated_usd_saved=usd_saved,
                 arguments=arguments,
+                tier2_degraded=tier2_degraded,
             )
         except Exception as exc:
             if not self.fail_open_tier3:
                 raise
             logger.warning("Tier-3 OTel emission failed (fail-open active): %s", exc)
             span_data = {
-                "name": f"traceops.guard.{tool_name}",
-                "trace_id": current_trace_id,
-                "tool_name": tool_name,
+                "name": redact_string(f"traceops.guard.{tool_name}"),
+                "trace_id": redact_string(current_trace_id),
+                "tool_name": redact_string(tool_name),
                 "decision": decision,
                 "mode": effective_mode,
                 "latency_ms": latency_ms,
                 "drift_score": drift_score,
+                "tier2_degraded": tier2_degraded,
                 "reason": safe_reason,
                 "arguments": redact_payload(arguments),
                 "estimated_usd_saved": usd_saved,
@@ -207,11 +228,19 @@ class CircuitBreaker:
             "tier1_status": tier1_status,
             "tier1_rule": tier1_rule,
             "drift_score": drift_score,
+            "tier2_degraded": tier2_degraded,
             "estimated_usd_saved": round(usd_saved, 4),
             "total_simulated_usd_saved": round(self.total_simulated_usd_saved, 4),
             "latency_ms": latency_ms,
             "otel_span": span_data,
         }
+
+        # Fail-closed Tier-2 error raises CircuitBreakerError even in shadow mode
+        if tier2_degraded and not self.fail_open_tier2:
+            raise CircuitBreakerError(
+                message=f"TraceOps Tier-2 Fail-Closed Error: {safe_reason}",
+                decision_record=response_payload,
+            )
 
         # Step 5: Enforce vs Shadow Mode Action
         if effective_mode == "enforce" and decision == "HALT":

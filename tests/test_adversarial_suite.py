@@ -202,13 +202,13 @@ def test_hot_path_p95_latency_benchmark():
     best_p50 = 0.0
     best_p99 = 0.0
 
-    for _ in range(3):
+    for sample_idx in range(3):
         latencies = []
         for i in range(benchmark_count):
             start_ns = time.perf_counter_ns()
             breaker.evaluate_step(
                 tool_name="fetch_pod_logs",
-                arguments={"pod": f"pod-bench-{i}"},
+                arguments={"pod": f"pod-bench-{sample_idx}-{i}"},
                 step_context="investigate gke pod crash error logs for service telemetry",
                 scenario="incident_triage"
             )
@@ -439,4 +439,190 @@ def test_otel_external_cloud_trace_config():
     )
     assert span_data["name"] == "traceops.guard.fetch_pod_logs"
     assert span_data["sampled"] in (True, False)
+
+
+def test_concurrent_centroid_swap_and_drift_eval_16_threads():
+    """Verify 16-thread concurrent CoW centroid swap + lock-free drift eval never races."""
+    import concurrent.futures
+
+    scorer = SemanticDriftScorer(dimension=64)
+    errors = []
+
+    def writer_task(tid: int) -> None:
+        try:
+            for step in range(50):
+                vec = [float((tid + step + j) % 7) for j in range(64)]
+                scorer.set_golden_centroid("incident_triage", vec)
+                scorer.set_golden_centroid(f"dynamic_{tid}", vec)
+        except Exception as exc:
+            errors.append(exc)
+
+    def reader_task() -> None:
+        try:
+            for _ in range(100):
+                drift, sim = scorer.compute_drift_score(
+                    "investigate gke pod crash error logs",
+                    scenario="incident_triage",
+                )
+                assert 0.0 <= drift <= 1.0
+                assert -1.0 <= sim <= 1.0
+        except Exception as exc:
+            errors.append(exc)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        futures = [pool.submit(writer_task, i) for i in range(4)]
+        futures.extend(pool.submit(reader_task) for _ in range(12))
+        for f in futures:
+            f.result()
+
+    assert not errors, f"Concurrent centroid swap/eval raised: {errors}"
+
+
+def test_negative_budget_delta_rejected():
+    """Verify negative step_cost_usd or step_tokens raises Tier1Violation('invalid_budget_delta')."""
+    g = DeterministicGuard()
+
+    with pytest.raises(Tier1Violation) as exc_cost:
+        g.evaluate_tool_call("fetch_pod_logs", {"pod": "p1"}, step_cost_usd=-0.05, step_tokens=10)
+    assert exc_cost.value.rule == "invalid_budget_delta"
+
+    with pytest.raises(Tier1Violation) as exc_tok:
+        g.evaluate_tool_call("fetch_pod_logs", {"pod": "p1"}, step_cost_usd=0.01, step_tokens=-100)
+    assert exc_tok.value.rule == "invalid_budget_delta"
+
+    assert g.cumulative_cost_usd == 0.0
+    assert g.cumulative_tokens == 0
+
+
+def test_bounded_call_history_eviction_4096():
+    """Verify call_history OrderedDict evicts oldest entries above max_unique_hashes=4096."""
+    g = DeterministicGuard(max_unique_hashes=4096)
+    oldest_hash = g.hash_tool_call("fetch_pod_logs", {"pod": "pod-0"})
+
+    for i in range(4500):
+        g.evaluate_tool_call("fetch_pod_logs", {"pod": f"pod-{i}"})
+
+    assert len(g.call_history) == 4096
+    assert oldest_hash not in g.call_history
+    newest_hash = g.hash_tool_call("fetch_pod_logs", {"pod": "pod-4499"})
+    assert newest_hash in g.call_history
+
+
+def test_tier2_fail_open_vs_fail_closed_with_tier2_degraded():
+    """Verify Tier 2 fail_open=True degrades gracefully and fail_open=False halts, logging tier2_degraded."""
+    from traceops.otel_exporter import TraceOpsOtelEmitter
+
+    emitter_open = TraceOpsOtelEmitter(maxlen=20, nominal_sample_rate=1.0)
+    breaker_open = CircuitBreaker(mode="enforce", fail_open_tier2=True, otel_emitter=emitter_open)
+
+    def broken_drift(*args, **kwargs):
+        raise RuntimeError("embedding model OOM")
+
+    breaker_open.drift_scorer.evaluate_drift = broken_drift  # type: ignore[method-assign]
+    res = breaker_open.evaluate_step(
+        tool_name="fetch_pod_logs",
+        arguments={"pod": "ok-1"},
+        step_context="investigate pod crash",
+        scenario="incident_triage",
+    )
+    assert res["decision"] in ("ALLOW", "WARN")
+    assert res["tier2_degraded"] is True
+    assert res["otel_span"]["tier2_degraded"] is True
+    flushed_open = emitter_open.get_recent_spans(limit=5, flush=True)
+    assert flushed_open[-1]["attributes"]["traceops.tier2_degraded"] is True
+
+    emitter_closed = TraceOpsOtelEmitter(maxlen=20, nominal_sample_rate=1.0)
+    breaker_closed = CircuitBreaker(mode="enforce", fail_open_tier2=False, otel_emitter=emitter_closed)
+    breaker_closed.drift_scorer.evaluate_drift = broken_drift  # type: ignore[method-assign]
+
+    with pytest.raises(CircuitBreakerError) as exc_info:
+        breaker_closed.evaluate_step(
+            tool_name="refund_user",
+            arguments={"user_id": "u-1", "amount": 10.0},
+        )
+    rec = exc_info.value.decision_record
+    assert rec["decision"] == "HALT"
+    assert rec["tier2_degraded"] is True
+    assert rec["otel_span"]["tier2_degraded"] is True
+
+
+def test_tier3_otlp_backpressure_non_blocking():
+    """Verify slow/saturated OTel exporter queue never blocks hot-path emit_decision_span."""
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
+    from traceops.otel_exporter import TraceOpsOtelEmitter
+
+    class SlowBlockingExporter(SpanExporter):
+        def export(self, spans):
+            time.sleep(0.25)
+            return SpanExportResult.SUCCESS
+
+        def shutdown(self):
+            return None
+
+    emitter = TraceOpsOtelEmitter(
+        maxlen=16,
+        max_queue_size=64,
+        export_timeout_millis=100,
+        nominal_sample_rate=1.0,
+    )
+    emitter.tracer_provider.add_span_processor(
+        BatchSpanProcessor(
+            SlowBlockingExporter(),
+            max_queue_size=64,
+            schedule_delay_millis=50,
+            export_timeout_millis=100,
+            max_export_batch_size=16,
+        )
+    )
+
+    latencies_ms = []
+    for i in range(150):
+        t0 = time.perf_counter_ns()
+        emitter.emit_decision_span(
+            trace_id_str=f"trace-bp-{i}",
+            tool_name="fetch_pod_logs",
+            decision="ALLOW",
+            mode="enforce",
+            latency_ms=0.5,
+            tier1_status="PASS",
+            drift_score=0.1,
+            reason="ok",
+            estimated_usd_saved=0.0,
+            arguments={"i": i},
+        )
+        latencies_ms.append((time.perf_counter_ns() - t0) / 1_000_000.0)
+
+    latencies_ms.sort()
+    p95 = latencies_ms[int(len(latencies_ms) * 0.95)]
+    assert p95 < 5.0, f"OTel backpressure leaked onto hot path: p95={p95:.2f} ms"
+    emitter.tracer_provider.shutdown()
+
+
+def test_otel_pre_export_redaction_span_name_and_metadata():
+    """Verify span_name, trace_id, tool_name, and metadata are redacted before BatchSpanProcessor."""
+    from traceops.otel_exporter import TraceOpsOtelEmitter
+
+    emitter = TraceOpsOtelEmitter(maxlen=10, nominal_sample_rate=1.0)
+    span_data = emitter.emit_decision_span(
+        trace_id_str="trace-alice@example.com",
+        tool_name="tool_AIzaSyD1234567890ABCDEFGHIJKLMNOPQRSTUV",
+        decision="ALLOW",
+        mode="enforce",
+        latency_ms=0.5,
+        tier1_status="PASS",
+        drift_score=0.1,
+        reason="user bob@example.com triggered",
+        estimated_usd_saved=0.0,
+        arguments={"token": "ghp_1234567890abcdefghij"},
+        metadata={"api_key": "sk-secret1234567890abcdef", "owner": "carol@example.com"},
+    )
+    assert "alice@example.com" not in span_data["trace_id"]
+    assert "AIzaSy" not in span_data["name"]
+    assert "AIzaSy" not in span_data["tool_name"]
+    assert span_data["metadata"]["api_key"] == "[REDACTED]"  # noqa: S105
+    assert span_data["metadata"]["owner"] == "[REDACTED_EMAIL]"
+    flushed = emitter.get_recent_spans(limit=5, flush=True)
+    assert "AIzaSy" not in flushed[-1]["name"]
+    assert "alice@example.com" not in str(flushed[-1]["attributes"])
+
 

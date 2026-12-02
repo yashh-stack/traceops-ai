@@ -38,6 +38,13 @@ class TraceOpsSettings(BaseSettings):
     # Tier 2 Semantic Drift thresholds
     drift_threshold: float = Field(default=0.55, ge=0.0, le=1.0)
     warn_threshold: float = Field(default=0.40, ge=0.0, le=1.0)
+    fail_open_tier2: bool = Field(
+        default=True,
+        description=(
+            "If Tier 2 semantic drift scoring fails unexpectedly, fail open "
+            "unless disabled for high-risk tools."
+        ),
+    )
 
     # Bounded Trace State Cache (prevents unbounded growth in long-lived containers)
     trace_cache_maxsize: int = Field(default=10000, ge=100, le=1000000)

@@ -161,44 +161,67 @@ class TraceOpsOtelEmitter:
         reason: str,
         estimated_usd_saved: float,
         arguments: Dict[str, Any],
+        tier2_degraded: bool = False,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Build redacted span payload and enqueue OTel span asynchronously via BatchSpanProcessor.
-        Never blocks the synchronous hot path.
+        Enforces pre-export PII redaction on ALL attributes, span_name, and metadata BEFORE
+        spans enter BatchSpanProcessor queue. Never blocks the synchronous hot path.
         """
-        safe_reason = redact_string(reason)
-        span_name = f"traceops.guard.{tool_name}"
-        sampled = self._should_sample(trace_id_str, decision)
+        safe_trace_id = redact_string(str(trace_id_str))
+        safe_tool_name = redact_string(str(tool_name))
+        safe_decision = redact_string(str(decision))
+        safe_mode = redact_string(str(mode))
+        safe_tier1_status = redact_string(str(tier1_status))
+        safe_reason = redact_string(str(reason))
+        safe_span_name = redact_string(f"traceops.guard.{safe_tool_name}")
+
+        sampled = self._should_sample(safe_trace_id, safe_decision)
         safe_args = redact_payload(arguments) if sampled else {}
+        safe_metadata = redact_payload(metadata) if metadata else {}
 
         if sampled:
-            with self.tracer.start_as_current_span(span_name) as span:
-                span.set_attribute("traceops.trace_id", trace_id_str)
-                span.set_attribute("traceops.tool_name", tool_name)
-                span.set_attribute("traceops.decision", decision)
-                span.set_attribute("traceops.mode", mode)
-                span.set_attribute("traceops.latency_ms", float(latency_ms))
-                span.set_attribute("traceops.tier1_status", tier1_status)
-                span.set_attribute("traceops.drift_score", float(drift_score))
-                span.set_attribute("traceops.reason", safe_reason)
-                span.set_attribute("traceops.usd_saved", float(estimated_usd_saved))
-                span.set_attribute("traceops.sampled", True)
+            raw_attributes: Dict[str, Any] = {
+                "traceops.trace_id": safe_trace_id,
+                "traceops.tool_name": safe_tool_name,
+                "traceops.decision": safe_decision,
+                "traceops.mode": safe_mode,
+                "traceops.latency_ms": float(latency_ms),
+                "traceops.tier1_status": safe_tier1_status,
+                "traceops.drift_score": float(drift_score),
+                "traceops.tier2_degraded": bool(tier2_degraded),
+                "traceops.reason": safe_reason,
+                "traceops.usd_saved": float(estimated_usd_saved),
+                "traceops.sampled": True,
+            }
+            for k, v in safe_metadata.items():
+                attr_key = f"traceops.meta.{redact_string(str(k))}"
+                raw_attributes[attr_key] = v if isinstance(v, (bool, int, float, str)) else str(v)
 
-                if decision == "HALT":
+            safe_attributes = redact_payload(raw_attributes)
+
+            with self.tracer.start_as_current_span(safe_span_name) as span:
+                for attr_k, attr_v in safe_attributes.items():
+                    span.set_attribute(attr_k, attr_v)
+
+                if safe_decision == "HALT":
                     span.set_status(Status(StatusCode.ERROR, description=safe_reason))
                 else:
                     span.set_status(Status(StatusCode.OK))
 
         return {
-            "name": span_name,
-            "trace_id": trace_id_str,
-            "tool_name": tool_name,
-            "decision": decision,
-            "mode": mode,
+            "name": safe_span_name,
+            "trace_id": safe_trace_id,
+            "tool_name": safe_tool_name,
+            "decision": safe_decision,
+            "mode": safe_mode,
             "latency_ms": latency_ms,
             "drift_score": drift_score,
+            "tier2_degraded": bool(tier2_degraded),
             "reason": safe_reason,
             "arguments": safe_args,
+            "metadata": safe_metadata,
             "estimated_usd_saved": estimated_usd_saved,
             "sampled": sampled,
         }

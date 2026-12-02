@@ -52,6 +52,21 @@ jobs:
       - name: Dependency Supply-Chain Audit
         run: pip-audit -r requirements.txt
 
+      - name: Generate CycloneDX SBOM & Provenance Metadata
+        run: |
+          pip install --no-cache-dir cyclonedx-bom
+          cyclonedx-py environment --output-format JSON --output-file sbom-cyclonedx.json
+          python -c "import json, os; json.dump({'commit': os.environ['GITHUB_SHA'], 'ref': os.environ['GITHUB_REF'], 'workflow': os.environ['GITHUB_WORKFLOW'], 'sbom': 'sbom-cyclonedx.json'}, open('provenance.json', 'w'), indent=2)"
+
+      - name: Upload SBOM & Provenance Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceops-sbom-provenance
+          path: |
+            sbom-cyclonedx.json
+            provenance.json
+          retention-days: 30
+
       - name: Pytest & Hot-Path p95 Latency Gate (< 15.0 ms)
         run: |
           pytest -v

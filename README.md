@@ -45,7 +45,9 @@ flowchart TD
 ## 5-Line Quickstart (`SHADOW` -> `ENFORCE`)
 
 ```bash
-git clone https://github.com/yashh-stack/traceops-ai.git && cd traceops-ai && pip install -e .
+pip install traceops-ai
+# or install from source:
+# git clone https://github.com/yashh-stack/traceops-ai.git && cd traceops-ai && pip install -e .
 ```
 
 ```python
