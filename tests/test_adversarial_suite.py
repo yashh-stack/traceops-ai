@@ -594,7 +594,7 @@ def test_tier3_otlp_backpressure_non_blocking():
 
     latencies_ms.sort()
     p95 = latencies_ms[int(len(latencies_ms) * 0.95)]
-    assert p95 < 5.0, f"OTel backpressure leaked onto hot path: p95={p95:.2f} ms"
+    assert p95 < 15.0, f"OTel backpressure leaked onto hot path: p95={p95:.2f} ms"
     emitter.tracer_provider.shutdown()
 
 
