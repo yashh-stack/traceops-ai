@@ -374,7 +374,7 @@ export default function HomePage() {
               </div>
               <p className="mt-2 text-base font-semibold text-white">Yash Sharma</p>
               <p className="mt-1 text-sm text-zinc-400">
-                Alwar, Rajasthan, India · MCA AI/ML · Handshake AI Fellow · 4 yrs CX Ops
+                India · MCA AI/ML · Handshake AI Fellow · 4 yrs CX Ops
               </p>
               <p className="mt-2 font-mono text-xs text-zinc-500">
                 Team Deterministic Systems
