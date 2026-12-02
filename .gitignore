@@ -49,3 +49,8 @@ Thumbs.db
 web/node_modules/
 web/.next/
 web/out/
+
+# Evaluation & Jury Scorecards (Never commit to public repo)
+*SCORECARD*.md
+*_SCORECARD*
+*scorecard*

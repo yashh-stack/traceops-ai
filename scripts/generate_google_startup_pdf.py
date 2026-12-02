@@ -151,7 +151,7 @@ def build_traceops_pdf(output_path: str) -> None:
     # ==================== PAGE 1: TITLE, SUMMARY & 3-TIER ARCHITECTURE ====================
     story.append(Paragraph("TraceOps AI: Sub-15 ms Runtime Circuit-Breaker for Enterprise Agents", title_style))
     story.append(Paragraph(
-        "<b>Executive & Technical Dossier</b> | <b>Startup:</b> TraceOps AI (Team: Deterministic Systems; Founder: Yash Sharma, Alwar, India)<br/>"
+        "<b>Executive & Technical Dossier</b> | <b>Startup:</b> TraceOps AI (Team: Deterministic Systems; Founder: Yash Sharma, India)<br/>"
         "<b>Google Cloud Architecture:</b> In-process CPU deterministic guard + Cloud Run serverless engine + Gemini 3.5 Flash Lite async judge + Cloud Trace telemetry.",
         subtitle_style
     ))

@@ -148,7 +148,7 @@ def create_pptx_deck(output_pptx_path: str) -> None:
     add_bullet_card(s1, 0.8, 3.8, 11.7, 2.8, [
         'Architectural Law: "LLMs advise; the deterministic state machine decides."',
         "Pairs an Apache 2.0 in-process CPU guard with asynchronous Gemini 3.5 Flash Lite evaluation and native Google Cloud Trace export.",
-        "Founder: Yash Sharma (Alwar/Jaipur, India) | Team: Deterministic Systems | Live on Cloud Run in asia-south1.",
+        "Founder: Yash Sharma (India) | Team: Deterministic Systems | Live on Cloud Run in asia-south1.",
         "Target Programs: Google for Startups Cloud Program (AI-First: $350K credits) · Accel Atoms + Google AI Futures Fund ($2M).",
     ])
     add_footer_badge(s1, "Verified Production Proof: 1.44 ms Linux CI p95 · 18/18 pytest passing · Zero CVEs · Live on Google Cloud Run")
@@ -332,10 +332,10 @@ def create_pptx_deck(output_pptx_path: str) -> None:
     add_metric_card(s10, 0.8, 2.2, 2.7, 1.3, "100%", "Founder Codebase Ownership", c_green_accent)
     add_metric_card(s10, 3.8, 2.2, 2.7, 1.3, "Apache 2.0", "Permissive Open-Source Core", c_cyan_accent)
     add_metric_card(s10, 6.8, 2.2, 2.7, 1.3, "asia-south1", "Active Production Deployment", c_green_accent)
-    add_metric_card(s10, 9.8, 2.2, 2.7, 1.3, "Alwar / Jaipur", "Base of Operations (India)", c_cyan_accent)
+    add_metric_card(s10, 9.8, 2.2, 2.7, 1.3, "India", "Base of Operations (India)", c_cyan_accent)
 
     add_bullet_card(s10, 0.8, 3.8, 11.7, 2.8, [
-        "Yash Sharma (Founder & Systems Architect): Solo technical architect operating from Alwar/Jaipur, India. 100% codebase ownership and execution.",
+        "Yash Sharma (Founder & Systems Architect): Solo technical architect operating from India. 100% codebase ownership and execution.",
         "Namrataa Sharma (Silent Operations Partner): Logistics, enterprise onboarding compliance, and audit contract administration.",
         "Retired Biostatistician (Statistical Advisor): Calibrating alpha <= 1% false discovery rate bounds on policy centroid drift scoring.",
         "GitHub Repository: github.com/yashh-stack/traceops-ai (Apache 2.0 Open Source SDK)",
@@ -390,7 +390,7 @@ def create_pdf_deck(output_pdf_path: str) -> None:
             "points": [
                 'Architectural Law: "LLMs advise; the deterministic state machine decides."',
                 "Pairs an Apache 2.0 in-process CPU guard with asynchronous Gemini 3.5 Flash Lite evaluation and native Google Cloud Trace export.",
-                "Founder: Yash Sharma (Alwar/Jaipur, India) | Team: Deterministic Systems | Live on Cloud Run in asia-south1.",
+                "Founder: Yash Sharma (India) | Team: Deterministic Systems | Live on Cloud Run in asia-south1.",
                 "Target Programs: Google for Startups Cloud Program (AI-First: $350K credits) · Accel Atoms + Google AI Futures Fund ($2M).",
             ],
             "badge": "Verified Production Proof: 1.44 ms Linux CI p95 · 18/18 pytest passing · Zero CVEs · Live on Google Cloud Run"
@@ -503,9 +503,9 @@ def create_pdf_deck(output_pdf_path: str) -> None:
             "cat": "Deterministic Systems",
             "title": "Leadership & Contact Information",
             "sub": "Building the deterministic runtime safety standard for enterprise autonomous agents.",
-            "metrics": [("100%", "Founder Codebase Ownership"), ("Apache 2.0", "Permissive Open-Source Core"), ("asia-south1", "Active Production Deployment"), ("Alwar / Jaipur", "Base of Operations (India)")],
+            "metrics": [("100%", "Founder Codebase Ownership"), ("Apache 2.0", "Permissive Open-Source Core"), ("asia-south1", "Active Production Deployment"), ("India", "Base of Operations (India)")],
             "points": [
-                "Yash Sharma (Founder & Systems Architect): Solo technical architect operating from Alwar/Jaipur, India. 100% codebase ownership and execution.",
+                "Yash Sharma (Founder & Systems Architect): Solo technical architect operating from India. 100% codebase ownership and execution.",
                 "Namrataa Sharma (Silent Operations Partner): Logistics, enterprise onboarding compliance, and audit contract administration.",
                 "Retired Biostatistician (Statistical Advisor): Calibrating alpha <= 1% false discovery rate bounds on policy centroid drift scoring.",
                 "GitHub Repository: github.com/yashh-stack/traceops-ai (Apache 2.0 Open Source SDK)",
