@@ -93,13 +93,16 @@ def test_enforce_tier1_halts_under_1ms(scenario):
             call = ("drop_production_database", {"force": True}, 0.01, 50)
 
         # Warm-up call to exclude cold Pydantic error-formatting jitter
+        warmup_guard = g if scenario == "loop" else DeterministicGuard(
+            max_identical_calls=3,
+            max_cost_usd=0.50,
+            allowed_tools={"query_gke_telemetry", "fetch_pod_logs", "submit_refund"},
+            tool_schemas={"submit_refund": RefundToolArgs, "query_gke_telemetry": QueryTelemetryArgs},
+        )
         with pytest.raises(Tier1Violation):
-            DeterministicGuard(
-                max_identical_calls=3,
-                max_cost_usd=0.50,
-                allowed_tools={"query_gke_telemetry", "fetch_pod_logs", "submit_refund"},
-                tool_schemas={"submit_refund": RefundToolArgs, "query_gke_telemetry": QueryTelemetryArgs},
-            ).evaluate_tool_call(call[0], call[1], step_cost_usd=call[2], step_tokens=call[3]) if scenario != "loop" else g.evaluate_tool_call(call[0], call[1], step_cost_usd=call[2], step_tokens=call[3])
+            warmup_guard.evaluate_tool_call(
+                call[0], call[1], step_cost_usd=call[2], step_tokens=call[3]
+            )
 
         t0 = time.perf_counter_ns()
         with pytest.raises(Tier1Violation):
