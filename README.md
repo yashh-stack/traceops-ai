@@ -77,17 +77,6 @@ Measured on CPU after security hardening (`tests/test_adversarial_suite.py` & `s
 
 ---
 
-## Strategic Dossiers & Presentation Assets
-
-For investors, ecosystem partners, and Google Cloud AI-First program diligence:
-
-- **Executive Pitch Deck (v2):** [`pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pptx`](pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pptx) & [`pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pdf`](pitch/TraceOps_AI_Google_and_Investor_Deck_v2.pdf) (10 widescreen slides, verified telemetry, competitive battlecards).
-- **Google for Startups Cloud Program Dossier:** [`TraceOps_AI_Google_Startup_Cloud_Program_Dossier.pdf`](TraceOps_AI_Google_Startup_Cloud_Program_Dossier.pdf) (3-page executive technical brief for Google Cloud AI-First $350K credits application).
-- **Unicorn Market & Competitor Battlecard (2026–2035):** [`docs/strategy/UNICORN_MARKET_AND_COMPETITOR_DOSSIER.md`](docs/strategy/UNICORN_MARKET_AND_COMPETITOR_DOSSIER.md) (Deep dive on LangSmith $3B, Dynatrace/Arize $915M, Langfuse AI Gateway, unit economics, and unicorn ARR roadmap).
-- **Founder Strategic Gaps & Network Playbook:** [`docs/strategy/ADVANTAGES_GAPS_AND_NETWORK_PLAYBOOK.md`](docs/strategy/ADVANTAGES_GAPS_AND_NETWORK_PLAYBOOK.md) (30-day technical gap execution plan, Google Cloud co-sell playbook for Harsh Sharma and Enisha Kalita).
-
----
-
 ## End-to-End Automated CI/CD (GitHub Actions -> Google Cloud Run)
 
 Every push to `main` runs the automated pipeline in [`.github/workflows/deploy-cloud-run.yml`](.github/workflows/deploy-cloud-run.yml):
