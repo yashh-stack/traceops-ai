@@ -65,15 +65,27 @@ When `mode="enforce"` (or `TRACEOPS_MODE=enforce`), Tier 1/2 breaches raise `Cir
 
 ## Verified Benchmarks & Quality Gates
 
-Measured on CPU after security hardening (`tests/test_adversarial_suite.py` & `scripts/run_benchmark.py`, 200 iterations):
+Measured on CPU (`tests/`, `scripts/run_benchmark.py`, and [`benchmarks/run_full_suite.py`](benchmarks/run_full_suite.py) — full output in [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md)):
 
 | Check / Benchmark | Measured Result | Gate / Baseline |
 | :--- | :--- | :--- |
-| **Tier 1 Exact Loop Interception** | `0.0146 ms` (Linux CI) / `0.0244 ms` (local) | `< 1.0 ms` |
-| **Hot-Path p50 / p95 / p99 (Linux CI)** | `1.32 ms` / `1.44 ms` / `1.54 ms` | p95 `< 15.0 ms` (`105.54x` faster vs `152 ms` GPU SLM) |
-| **Adversarial Suite (`pytest -v`)** | `18/18` passed (`0` warnings) | `100%` pass |
-| **Live Cloud Run Status** | `100/100` HTTP 200 OK (`0.00%` error rate, p50 `93.77 ms`, p95 `125.31 ms`) | Live in `asia-south1` |
-| **Static Analysis & Security** | `ruff`: `0` · `mypy/pyright`: `0` · `bandit`: `0` High/Med · `pip-audit`: `0` CVEs | Clean zero-error gate |
+| **Tier 1 Exact Loop Interception** | `0.0146 ms` (Linux CI) / `0.0254 ms` p50 (1k-iter suite) | `< 1.0 ms` (`3,968x` faster vs `152 ms` GPU SLM) |
+| **Tier 1 5-Hop Chain Overhead** | `0.3651 ms` p95 (10k chains) | `< 25.0 ms` (`2,081.5x` faster vs `760 ms` SLM) |
+| **Tier 2 Semantic Drift (Warm / 200 RPS)** | `0.1691 ms` p95 warm · `0.5055 ms` p95 @ `200 RPS` | `< 15.0 ms` SLO (`1.32 ms` / `1.44 ms` Linux CI p50/p95) |
+| **Classification & Memory** | Macro F1 `0.9330` · FPR `0.0000` · RSS `+1.69 MB` (5k traces) | F1 `>= 0.93` · FPR `<= 0.01` |
+| **Test Suite (`pytest -v`)** | `36/36` passed (`24` core + `12` `agentest` Failure Lab) | `100%` pass |
+| **Live Cloud Run Status** | `100/100` HTTP 200 OK (`0.00%` error rate, `99.52 ms` p50 WAN) | Live in `asia-south1` |
+| **Static Analysis & Security** | `ruff`: `0` · `bandit`: `0` issues · `pip-audit`: `0` CVEs | Clean zero-error gate |
+
+---
+
+## Repository Structure
+
+- [`traceops/`](traceops/): Core Python SDK (`CircuitBreaker`, `@guard`, `DeterministicGuard`, `SemanticDriftScorer`, `TraceOpsOtelEmitter`, `AsyncJudge`, `BaselineBuilder`, `storage.py`, `security.py`, `api.py`).
+- [`dashboard/`](dashboard/): Streamlit Circuit-Breaker HUD (`app.py`).
+- [`web/`](web/): Static-exportable Next.js landing page (`output: "export"`).
+- [`benchmarks/`](benchmarks/): 10k-iter, 200 RPS, OTLP backpressure, F1/FPR, and memory-profile suite (`run_full_suite.py`).
+- [`tests/`](tests/): Core adversarial suite (`test_adversarial_suite.py`) + `agentest` Failure Lab parity suite (`tests/agentest_eval/`).
 
 ---
 
