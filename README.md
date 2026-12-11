@@ -47,7 +47,7 @@ flowchart TD
 ```bash
 pip install traceops-ai
 # or install from source:
-# git clone https://github.com/yashh-stack/traceops-ai.git && cd traceops-ai && pip install -e .
+# git clone https://github.com/traceops-ai/traceops-ai.git && cd traceops-ai && pip install -e .
 ```
 
 ```python
@@ -133,4 +133,4 @@ streamlit run dashboard/app.py
 - **Tier 1 Secret & PII Scrubbing:** API keys (`AIza...`, `sk-...`, `ghp_...`), Bearer tokens, DB credential URIs, emails, and sensitive dictionary keys (`password`, `token`, `secret`, `api_key`) are redacted in [`traceops/security.py`](traceops/security.py) *before* OTLP export, logs, or API responses.
 - **Fail-Closed Admin Auth:** `/v1/mode`, `/v1/reset`, and `/v1/spans` enforce constant-time `X-TraceOps-Admin-Key` verification via `hmac.compare_digest`. When `TRACEOPS_ENV=production` and `TRACEOPS_ADMIN_TOKEN` is unset, admin endpoints fail closed (`HTTP 503`).
 - **Bounded State & Payload Limits:** Per-`trace_id` breaker states use a bounded LRU+TTL cache (`maxsize=10000`, `ttl=1800s`), requests are capped at `64 KB` (`413`), and sliding-window per-IP rate limiting prevents abuse.
-- **Disclosure:** Report security vulnerabilities privately via GitHub Security Advisories (`yashh-stack/traceops-ai`). Licensed under **Apache 2.0**.
+- **Disclosure:** Report security vulnerabilities privately via GitHub Security Advisories (`traceops-ai/traceops-ai` or `security@traceops.ai`). Licensed under **Apache 2.0**.

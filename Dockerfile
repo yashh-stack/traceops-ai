@@ -1,5 +1,5 @@
 # Multi-Stage Hardened Dockerfile for TraceOps AI (Cloud Run Ready)
-# Serves Streamlit Control Room HUD on $PORT (8080) with background FastAPI proxy on 8000
+# Serves FastAPI Circuit-Breaker & SSE Control Plane directly on $PORT (8080)
 # Target architecture: linux/amd64
 
 # Pinned base image tag (verify/update digest via: docker buildx imagetools inspect python:3.12.8-slim-bookworm)
@@ -39,7 +39,6 @@ COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 COPY traceops/ /app/traceops/
-COPY dashboard/ /app/dashboard/
 COPY start.sh pyproject.toml ./
 
 RUN chmod +x /app/start.sh && \
@@ -51,6 +50,6 @@ USER traceopsuser
 EXPOSE 8080
 
 HEALTHCHECK --interval=20s --timeout=5s --retries=3 \
-  CMD curl -fsS http://localhost:8080/_stcore/health || exit 1
+  CMD curl -fsS http://localhost:8080/health || exit 1
 
 CMD ["/bin/bash", "/app/start.sh"]

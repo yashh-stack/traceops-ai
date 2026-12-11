@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { CopyCommand } from "@/components/CopyCommand";
 
 const PYPI_PKG = "traceops-ai";
 const LIVE_ENGINE_URL = "https://traceops-ai-engine-5l2wymqnga-el.a.run.app";
-const GITHUB_URL = "https://github.com/yashh-stack/traceops-ai";
+const GITHUB_URL = "https://github.com/traceops-ai";
 
 const TIERS = [
   {
@@ -175,14 +176,12 @@ export default function HomePage() {
             >
               GitHub
             </a>
-            <a
-              href={LIVE_ENGINE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/console/"
               className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
             >
-              Live Engine
-            </a>
+              Control Plane
+            </Link>
           </div>
         </div>
       </header>
@@ -210,21 +209,27 @@ export default function HomePage() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                href="/console/"
+                className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+              >
+                Open Control Plane
+              </Link>
               <a
                 href={LIVE_ENGINE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                className="inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-zinc-600 hover:bg-zinc-800"
               >
-                Open Live Engine
+                API Health
               </a>
               <a
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-zinc-600 hover:bg-zinc-800"
+                className="inline-flex items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 px-5 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-700 hover:text-white"
               >
-                View Source on GitHub
+                GitHub
               </a>
             </div>
           </div>
@@ -370,14 +375,11 @@ export default function HomePage() {
           <div className="grid gap-10 md:grid-cols-3">
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">
-                Founder
+                Maintainers
               </div>
-              <p className="mt-2 text-base font-semibold text-white">Yash Sharma</p>
+              <p className="mt-2 text-base font-semibold text-white">TraceOps AI</p>
               <p className="mt-1 text-sm text-zinc-400">
-                India · MCA AI/ML · Handshake AI Fellow · 4 yrs CX Ops
-              </p>
-              <p className="mt-2 font-mono text-xs text-zinc-500">
-                Team Deterministic Systems
+                TraceOps AI · Deterministic Runtime Circuit-Breaker · Apache 2.0
               </p>
             </div>
 
@@ -399,10 +401,10 @@ export default function HomePage() {
               <p className="mt-2 text-sm text-zinc-300">
                 Direct:{" "}
                 <a
-                  href="mailto:yash@traceops.ai"
+                  href="mailto:security@traceops.ai"
                   className="font-mono text-emerald-400 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-300"
                 >
-                  yash@traceops.ai
+                  security@traceops.ai
                 </a>
               </p>
               <p className="mt-2 text-xs text-zinc-400">

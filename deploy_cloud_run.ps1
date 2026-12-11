@@ -13,7 +13,7 @@ $AdminToken = if ($env:TRACEOPS_ADMIN_TOKEN) { $env:TRACEOPS_ADMIN_TOKEN } else 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "⚡ Deploying TraceOps AI to Google Cloud Run" -ForegroundColor Cyan
 Write-Host "Project:  $ProjectId | Region: $Region | Service: $ServiceName" -ForegroundColor Green
-Write-Host "Runtime:  Streamlit HUD (8080) + Background FastAPI Proxy (8000)" -ForegroundColor Green
+Write-Host "Runtime:  FastAPI Circuit-Breaker & SSE Control Plane ($PORT=8080)" -ForegroundColor Green
 Write-Host "=========================================================="
 
 $auth = (cmd /c "gcloud auth list --format=value(account) 2>nul" | Out-String).Trim()
@@ -57,10 +57,14 @@ if (-not $CanaryUrl) {
     $CanaryUrl = (gcloud run services describe $ServiceName --platform managed --region $Region --format "value(status.url)").Trim()
 }
 
-Write-Host "[3/3] Smoke testing canary ($CanaryUrl/_stcore/health) & promoting traffic..." -ForegroundColor Cyan
-$hc = Invoke-WebRequest -Uri "$CanaryUrl/_stcore/health" -UseBasicParsing -TimeoutSec 20
+Write-Host "[3/3] Smoke testing canary ($CanaryUrl/health & /v1/summary) & promoting traffic..." -ForegroundColor Cyan
+$hc = Invoke-WebRequest -Uri "$CanaryUrl/health" -UseBasicParsing -TimeoutSec 20
 if ($hc.StatusCode -ne 200) {
-    throw "Canary health check failed with status $($hc.StatusCode)"
+    throw "Canary /health check failed with status $($hc.StatusCode)"
+}
+$sc = Invoke-WebRequest -Uri "$CanaryUrl/v1/summary" -UseBasicParsing -TimeoutSec 20
+if ($sc.StatusCode -ne 200) {
+    throw "Canary /v1/summary check failed with status $($sc.StatusCode)"
 }
 
 gcloud run services update-traffic $ServiceName --region $Region --project $ProjectId --to-latest | Out-Null

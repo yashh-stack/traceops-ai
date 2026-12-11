@@ -2,7 +2,7 @@ import os
 import subprocess
 import imageio_ffmpeg
 
-PITCH_DIR = "C:/Users/yashs/Projects/traceops-ai/pitch"
+PITCH_DIR = "/workspace/traceops-ai/pitch"
 SLIDES_DIR = os.path.join(PITCH_DIR, "rendered_slides")
 AUDIO_DIR = os.path.join(PITCH_DIR, "rendered_audio")
 CLIPS_DIR = os.path.join(PITCH_DIR, "act_clips")
@@ -84,7 +84,7 @@ def concat_clips(clip_files):
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if res.returncode == 0:
-        print(f"🎉 MASTER VIDEO GENERATED: {FINAL_OUTPUT}")
+        print(f"ðŸŽ‰ MASTER VIDEO GENERATED: {FINAL_OUTPUT}")
         file_size_mb = os.path.getsize(FINAL_OUTPUT) / (1024 * 1024)
         print(f"Final File Size: {file_size_mb:.2f} MB")
     else:

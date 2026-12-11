@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
-SCREENSHOTS_DIR = "C:/Users/yashs/Projects/traceops-ai/pitch/screenshots"
+SCREENSHOTS_DIR = "/workspace/traceops-ai/pitch/screenshots"
 
 def make_card(src_path, out_path, title_text, badge_color="#22c55e", badge_text="LIVE"):
     # Target dimensions: 1920 x 1817 (aspect ratio 2560320 / 2423160 = 1.0566)
@@ -63,21 +63,21 @@ if __name__ == "__main__":
     make_card(
         f"{SCREENSHOTS_DIR}/snapshot_a_shadow_mode.png",
         f"{SCREENSHOTS_DIR}/card_a_shadow_mode.png",
-        "TraceOps Live HUD  ·  SHADOW AUDIT",
+        "TraceOps Live HUD  Â·  SHADOW AUDIT",
         badge_color="#3b82f6",
         badge_text="SHADOW MODE"
     )
     make_card(
         f"{SCREENSHOTS_DIR}/snapshot_b_enforce_mode.png",
         f"{SCREENSHOTS_DIR}/card_b_enforce_mode.png",
-        "TraceOps Circuit Breaker  ·  CIRCUIT_BREAKER_HALT",
+        "TraceOps Circuit Breaker  Â·  CIRCUIT_BREAKER_HALT",
         badge_color="#ef4444",
         badge_text="HALTED <0.5 ms"
     )
     make_card(
         f"{SCREENSHOTS_DIR}/snapshot_c_pytest_terminal.png",
         f"{SCREENSHOTS_DIR}/card_c_pytest_terminal.png",
-        "Adversarial Verification Suite  ·  9/9 PASSED",
+        "Adversarial Verification Suite  Â·  9/9 PASSED",
         badge_color="#22c55e",
         badge_text="100% PASS (0 warnings)"
     )

@@ -10,7 +10,7 @@ import threading
 import time
 from abc import ABC, abstractmethod
 from collections import OrderedDict
-from typing import Any, Literal, Optional, Tuple, cast
+from typing import Any, Dict, Literal, Optional, Tuple, cast
 
 from traceops.circuit_breaker import CircuitBreaker
 from traceops.config import TraceOpsSettings
@@ -43,6 +43,25 @@ class BaseTraceBreakerStore(ABC):
         """Return the number of active cached trace contexts."""
         raise NotImplementedError
 
+    @abstractmethod
+    def get_policy(self) -> Dict[str, Any]:
+        """Return current active policy thresholds and execution mode."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def update_policy(
+        self,
+        *,
+        mode: Optional[Literal["shadow", "enforce"]] = None,
+        drift_threshold: Optional[float] = None,
+        warn_threshold: Optional[float] = None,
+        max_cost_usd: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        max_identical_calls: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Atomically update policy thresholds across store defaults and active breakers."""
+        raise NotImplementedError
+
 
 class InMemoryTraceBreakerStore(BaseTraceBreakerStore):
     """
@@ -63,15 +82,22 @@ class InMemoryTraceBreakerStore(BaseTraceBreakerStore):
         self._cache: OrderedDict[str, Tuple[CircuitBreaker, float]] = OrderedDict()
         self._lock = threading.Lock()
         self._default_breaker = self._new_breaker()
+        self._policy_max_identical_calls: int = settings.max_identical_calls
+        self._policy_max_cost_usd: float = settings.max_cost_usd
+        self._policy_max_tokens: int = settings.max_tokens
+        self._policy_drift_threshold: float = settings.drift_threshold
+        self._policy_warn_threshold: float = settings.warn_threshold
 
     def _new_breaker(self) -> CircuitBreaker:
         return CircuitBreaker(
             mode=self.default_mode,
-            max_identical_calls=self.settings.max_identical_calls,
-            max_cost_usd=self.settings.max_cost_usd,
-            max_tokens=self.settings.max_tokens,
-            drift_threshold=self.settings.drift_threshold,
-            warn_threshold=self.settings.warn_threshold,
+            max_identical_calls=getattr(
+                self, "_policy_max_identical_calls", self.settings.max_identical_calls
+            ),
+            max_cost_usd=getattr(self, "_policy_max_cost_usd", self.settings.max_cost_usd),
+            max_tokens=getattr(self, "_policy_max_tokens", self.settings.max_tokens),
+            drift_threshold=getattr(self, "_policy_drift_threshold", self.settings.drift_threshold),
+            warn_threshold=getattr(self, "_policy_warn_threshold", self.settings.warn_threshold),
             fail_open_tier3=self.settings.fail_open_tier3,
         )
 
@@ -121,6 +147,56 @@ class InMemoryTraceBreakerStore(BaseTraceBreakerStore):
         with self._lock:
             self._evict_expired(time.monotonic())
             return len(self._cache)
+
+    def _policy_snapshot(self) -> Dict[str, Any]:
+        return {
+            "mode": self.default_mode,
+            "max_identical_calls": self._policy_max_identical_calls,
+            "max_cost_usd": self._policy_max_cost_usd,
+            "max_tokens": self._policy_max_tokens,
+            "drift_threshold": self._policy_drift_threshold,
+            "warn_threshold": self._policy_warn_threshold,
+        }
+
+    def get_policy(self) -> Dict[str, Any]:
+        with self._lock:
+            return self._policy_snapshot()
+
+    def update_policy(
+        self,
+        *,
+        mode: Optional[Literal["shadow", "enforce"]] = None,
+        drift_threshold: Optional[float] = None,
+        warn_threshold: Optional[float] = None,
+        max_cost_usd: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        max_identical_calls: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        with self._lock:
+            if mode is not None:
+                self.default_mode = mode
+            if drift_threshold is not None:
+                self._policy_drift_threshold = drift_threshold
+            if warn_threshold is not None:
+                self._policy_warn_threshold = warn_threshold
+            if max_cost_usd is not None:
+                self._policy_max_cost_usd = max_cost_usd
+            if max_tokens is not None:
+                self._policy_max_tokens = max_tokens
+            if max_identical_calls is not None:
+                self._policy_max_identical_calls = max_identical_calls
+
+            all_breakers = [self._default_breaker, *(b for b, _ in self._cache.values())]
+            for breaker in all_breakers:
+                if mode is not None:
+                    breaker.set_mode(mode)
+                breaker.drift_scorer.drift_threshold = self._policy_drift_threshold
+                breaker.drift_scorer.warn_threshold = self._policy_warn_threshold
+                breaker.deterministic_guard.max_cost_usd = self._policy_max_cost_usd
+                breaker.deterministic_guard.max_tokens = self._policy_max_tokens
+                breaker.deterministic_guard.max_identical_calls = self._policy_max_identical_calls
+
+            return self._policy_snapshot()
 
 
 class RedisTraceBreakerStore(BaseTraceBreakerStore):
@@ -198,6 +274,35 @@ class RedisTraceBreakerStore(BaseTraceBreakerStore):
 
     def size(self) -> int:
         return self._fallback_store.size()
+
+    def get_policy(self) -> Dict[str, Any]:
+        return self._fallback_store.get_policy()
+
+    def update_policy(
+        self,
+        *,
+        mode: Optional[Literal["shadow", "enforce"]] = None,
+        drift_threshold: Optional[float] = None,
+        warn_threshold: Optional[float] = None,
+        max_cost_usd: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        max_identical_calls: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        policy = self._fallback_store.update_policy(
+            mode=mode,
+            drift_threshold=drift_threshold,
+            warn_threshold=warn_threshold,
+            max_cost_usd=max_cost_usd,
+            max_tokens=max_tokens,
+            max_identical_calls=max_identical_calls,
+        )
+        self.default_mode = self._fallback_store.default_mode
+        if mode is not None and self._redis_client:
+            try:
+                self._redis_client.set("traceops:mode", mode)
+            except Exception as e:
+                logger.warning("Failed to publish mode change to Redis: %s", e)
+        return policy
 
 
 # Alias for backward compatibility

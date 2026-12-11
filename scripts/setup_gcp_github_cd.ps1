@@ -1,4 +1,4 @@
-﻿# One-Shot Bootstrap: Connect Google Cloud (Workload Identity Federation) + GitHub Actions CD
+# One-Shot Bootstrap: Connect Google Cloud (Workload Identity Federation) + GitHub Actions CD
 # Automates end-to-end zero-key CI/CD + initial Cloud Run deployment for TraceOps AI.
 
 $ErrorActionPreference = "Continue"
@@ -6,7 +6,7 @@ $ErrorActionPreference = "Continue"
 $ProjectId = if ($env:GCP_PROJECT_ID) { $env:GCP_PROJECT_ID } else { "builder-cup-511710" }
 $Region = if ($env:GCP_REGION) { $env:GCP_REGION } else { "asia-south1" }
 $ServiceName = "traceops-ai-engine"
-$RepoOwner = "yashh-stack"
+$RepoOwner = "traceops-ai"
 $RepoName = "traceops-ai"
 $RepoFull = "$RepoOwner/$RepoName"
 $PoolId = "github-actions-pool"
@@ -82,7 +82,7 @@ foreach ($role in @("roles/run.admin", "roles/artifactregistry.writer", "roles/c
     if ($LASTEXITCODE -ne 0) { throw "Failed to bind IAM role $role to $SaEmail" }
 }
 
-# Workload Identity Pool & OIDC Provider restricted strictly to yashh-stack/traceops-ai
+# Workload Identity Pool & OIDC Provider restricted strictly to traceops-ai/traceops-ai
 gcloud iam workload-identity-pools describe $PoolId --location="global" --project $ProjectId 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
     gcloud iam workload-identity-pools create $PoolId `

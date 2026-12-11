@@ -67,11 +67,19 @@ class TraceOpsSettings(BaseSettings):
     )
     cors_origins: List[str] = Field(
         default_factory=lambda: [
+            "https://traceops.ai",
+            "https://www.traceops.ai",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
             "http://localhost:8501",
             "http://127.0.0.1:8501",
             "https://traceops-ai.streamlit.app",
         ],
         description="Explicit allowed CORS origins (never wildcard with credentials).",
+    )
+    cors_origin_regex: Optional[str] = Field(
+        default=r"^https://traceops-ai(-[a-z0-9-]+)?\.vercel\.app$",
+        description="Optional regex for Vercel preview deployments.",
     )
     max_request_bytes: int = Field(default=65536, ge=1024, le=1048576)
     rate_limit_rpm: int = Field(default=600, ge=10, le=100000)

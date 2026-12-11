@@ -156,7 +156,7 @@ jobs:
             --timeout 30 \
             --set-env-vars="TRACEOPS_ENV=production,TRACEOPS_MODE=enforce,MAX_IDENTICAL_CALLS=3,MAX_COST_USD=0.50,DRIFT_THRESHOLD=0.55,GEMINI_JUDGE_MODEL=gemini-3.5-flash-lite,GEMINI_BASELINE_MODEL=gemini-3.8-flash,TRACEOPS_ADMIN_TOKEN=${ADMIN_TOKEN},GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}"
 
-      - name: Smoke Test Canary Streamlit & FastAPI Health
+      - name: Smoke Test Canary FastAPI Health & Summary
         if: steps.check_auth.outputs.configured == 'true'
         id: smoke
         run: |
@@ -166,15 +166,16 @@ jobs:
           fi
           echo "Testing canary URL: ${CANARY_URL}"
           for i in $(seq 1 12); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${CANARY_URL}/_stcore/health" || true)
-            if [ "${STATUS}" = "200" ]; then
-              echo "Canary health check passed (HTTP 200)!"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${CANARY_URL}/health" || true)
+            SUMMARY_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${CANARY_URL}/v1/summary" || true)
+            if [ "${STATUS}" = "200" ] && [ "${SUMMARY_STATUS}" = "200" ]; then
+              echo "Canary /health and /v1/summary checks passed (HTTP 200)!"
               echo "url=${CANARY_URL}" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep 5
           done
-          echo "::error::Canary health check failed (last HTTP ${STATUS})"
+          echo "::error::Canary health check failed (health=${STATUS}, summary=${SUMMARY_STATUS})"
           exit 1
 
       - name: Promote Canary Revision to 100% Production Traffic

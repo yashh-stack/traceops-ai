@@ -3,7 +3,7 @@
 **Google DeepMind x Cloud Startup Buildathon India 2026**  
 **Project**: TraceOps AI (Deterministic Agent Circuit-Breaker & Runtime Evals Engine)  
 **Date**: November 19, 2026  
-**Status**: **ALL TESTS PASSED (100%) — PRODUCTION-READY & DEMO-GRADE**
+**Status**: **ALL TESTS PASSED (100%) â€” PRODUCTION-READY & DEMO-GRADE**
 
 ---
 
@@ -23,7 +23,7 @@
 ```text
 ============================= test session starts =============================
 platform win32 -- Python 3.13.15, pytest-8.0.0, pluggy-1.6.0
-rootdir: C:\Users\yashs\Projects\traceops-ai
+rootdir: /workspace/traceops-ai
 configfile: pyproject.toml
 collected 9 items
 

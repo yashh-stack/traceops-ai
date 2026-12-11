@@ -13,7 +13,7 @@ async def capture_screenshots():
         await asyncio.sleep(4)
 
         # 1. Baseline Clean Dashboard
-        ss1 = "C:/Users/yashs/Projects/traceops-ai/pitch/screenshots/01_dashboard_baseline.png"
+        ss1 = "/workspace/traceops-ai/pitch/screenshots/01_dashboard_baseline.png"
         await page.screenshot(path=ss1, full_page=False)
         print("Captured:", ss1)
 
@@ -23,7 +23,7 @@ async def capture_screenshots():
             print("Triggering Runaway Loop attack...")
             await loop_btn.first.click()
             await asyncio.sleep(3)
-            ss2 = "C:/Users/yashs/Projects/traceops-ai/pitch/screenshots/02_runaway_loop_intercepted.png"
+            ss2 = "/workspace/traceops-ai/pitch/screenshots/02_runaway_loop_intercepted.png"
             await page.screenshot(path=ss2, full_page=False)
             print("Captured:", ss2)
 
@@ -33,7 +33,7 @@ async def capture_screenshots():
             print("Triggering High-Value Refund HITL...")
             await hitl_btn.first.click()
             await asyncio.sleep(3)
-            ss3 = "C:/Users/yashs/Projects/traceops-ai/pitch/screenshots/03_hitl_suspended_approval.png"
+            ss3 = "/workspace/traceops-ai/pitch/screenshots/03_hitl_suspended_approval.png"
             await page.screenshot(path=ss3, full_page=False)
             print("Captured:", ss3)
 

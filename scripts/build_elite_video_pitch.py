@@ -5,7 +5,7 @@ import imageio_ffmpeg
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 
-PITCH_DIR = "C:/Users/yashs/Projects/traceops-ai/pitch"
+PITCH_DIR = "/workspace/traceops-ai/pitch"
 DECK_SLIDES_DIR = os.path.join(PITCH_DIR, "deck_slides")
 AUDIO_DIR = os.path.join(PITCH_DIR, "elite_audio")
 CLIPS_DIR = os.path.join(PITCH_DIR, "elite_clips")
@@ -54,7 +54,7 @@ ELITE_ACTS = [
         "id": "act6_benchmarks",
         "slide": os.path.join(DECK_SLIDES_DIR, "slide_11.png"),
         "title": "ACT 6: EMPIRICAL BENCHMARKS & GOOGLE STACK",
-        "caption": "7.11 ms p95 on CPU — 21.4x faster than GPU SLMs with zero idle GPU pods.",
+        "caption": "7.11 ms p95 on CPU â€” 21.4x faster than GPU SLMs with zero idle GPU pods.",
         "accent": "#06b6d4"
     },
     {

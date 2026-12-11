@@ -3,7 +3,7 @@ import asyncio
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-PITCH_DIR = "C:/Users/yashs/Projects/traceops-ai/pitch"
+PITCH_DIR = "/workspace/traceops-ai/pitch"
 os.makedirs(PITCH_DIR, exist_ok=True)
 SLIDES_DIR = os.path.join(PITCH_DIR, "rendered_slides")
 os.makedirs(SLIDES_DIR, exist_ok=True)
@@ -33,7 +33,7 @@ ACTS = [
         "headline": "LLMs Guarding LLMs Add 150ms+ Latency and Fail Determinism.",
         "points": [
             "Industry standard: Placing a secondary Small Language Model (SLM) on the hot path.",
-            "GPU SLM Guardrail latency: 152 ms average — destroys real-time agent responsiveness.",
+            "GPU SLM Guardrail latency: 152 ms average â€” destroys real-time agent responsiveness.",
             "Stochastic weakness: LLM guards hallucinate their own decisions and fail under load."
         ],
         "metric_val": "152 ms",
@@ -64,7 +64,7 @@ ACTS = [
             "Least-Privilege Allowlist: Blocks delete_production_db instantaneously.",
             "Human-in-the-Loop: Automatically suspends high-value refunds ($2,500 > $500) awaiting sign-off."
         ],
-        "image": "C:/Users/yashs/Projects/traceops-ai/pitch/screenshots/02_runaway_loop_intercepted.png",
+        "image": "/workspace/traceops-ai/pitch/screenshots/02_runaway_loop_intercepted.png",
         "metric_val": "0.024 ms",
         "metric_lbl": "Tier 1 Exact Hash Loop Interception",
         "accent": "#10b981",
@@ -147,7 +147,7 @@ def render_slide(act, output_path):
         left_w = 900
         y_text = 240
         for pt in act["points"]:
-            draw.text((80, y_text), f"• {pt}", fill="#cbd5e1", font=font_body)
+            draw.text((80, y_text), f"â€¢ {pt}", fill="#cbd5e1", font=font_body)
             y_text += 70
 
         # Draw screenshot on right
@@ -169,7 +169,7 @@ def render_slide(act, output_path):
         # 2-Column layout: Points on left (1050px), Hero Card on right
         y_text = 260
         for pt in act["points"]:
-            draw.text((80, y_text), f"•  {pt}", fill="#cbd5e1", font=font_body)
+            draw.text((80, y_text), f"â€¢  {pt}", fill="#cbd5e1", font=font_body)
             y_text += 90
 
         # Right Hero Metric Card

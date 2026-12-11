@@ -2,7 +2,7 @@ import asyncio
 import os
 from playwright.async_api import async_playwright
 
-SCREENSHOTS_DIR = os.path.abspath("C:/Users/yashs/Projects/traceops-ai/pitch/screenshots")
+SCREENSHOTS_DIR = os.path.abspath("/workspace/traceops-ai/pitch/screenshots")
 os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
 
 async def capture_all():
@@ -158,10 +158,10 @@ async def capture_all():
                         <div class="dot yellow"></div>
                         <div class="dot green"></div>
                     </div>
-                    <div class="title">yashs@traceops-core: ~/traceops-ai (master)</div>
+                    <div class="title">ops@traceops-core: ~/traceops-ai (master)</div>
                 </div>
                 <div class="content">
-                    <div class="cmd"><span class="prompt">yashs@traceops:~$</span> python -m pytest -v tests/test_adversarial_suite.py</div>
+                    <div class="cmd"><span class="prompt">ops@traceops:~$</span> python -m pytest -v tests/test_adversarial_suite.py</div>
                     <div class="meta"><span class="bar">============================= test session starts =============================</span><br>
                     platform win32 -- Python 3.11.10, pytest-8.0.0, pluggy-1.6.0<br>
                     rootdir: /app/traceops-ai, configfile: pyproject.toml<br>

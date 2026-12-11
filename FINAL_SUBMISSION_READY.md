@@ -12,9 +12,9 @@
 From `benchmark_report.json`:
 - **Hot-Path p50 Latency**: `2.85 ms`
 - **Hot-Path p90 Latency**: `7.32 ms`
-- **Hot-Path p95 Latency**: **`6.54 ms`** *(Strict SLO Target: `< 15.0 ms` — 56.4% below budget)*
+- **Hot-Path p95 Latency**: **`6.54 ms`** *(Strict SLO Target: `< 15.0 ms` â€” 56.4% below budget)*
 - **Hot-Path p99 Latency**: `7.15 ms`
-- **Tier 1 Exact Loop Interception**: **`0.0247 ms`** *(Strict SLO Target: `< 1.0 ms` — 40x faster than target)*
+- **Tier 1 Exact Loop Interception**: **`0.0247 ms`** *(Strict SLO Target: `< 1.0 ms` â€” 40x faster than target)*
 - **Speedup vs 152 ms GPU SLM Guardrail Baseline**: **`23.24x faster` (95.7% latency reduction)**
 
 ---
@@ -29,7 +29,7 @@ From `benchmark_report.json`:
 ```text
 ============================= test session starts =============================
 platform win32 -- Python 3.13.15, pytest-8.0.0, pluggy-1.6.0
-rootdir: C:\Users\yashs\Projects\traceops-ai
+rootdir: /workspace/traceops-ai
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, platformdirs-4.13.0

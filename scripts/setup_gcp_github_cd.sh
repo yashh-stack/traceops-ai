@@ -4,14 +4,14 @@ set -euo pipefail
 
 PROJECT_ID="${GCP_PROJECT_ID:-builder-cup-511710}"
 REGION="${GCP_REGION:-asia-south1}"
-REPO_FULL="yashh-stack/traceops-ai"
+REPO_FULL="traceops-ai/traceops-ai"
 POOL_ID="github-actions-pool"
 PROVIDER_ID="github-oidc"
 SA_NAME="traceops-deployer"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
 echo "=========================================================="
-echo "TraceOps AI — End-to-End GCP + GitHub Actions CD Setup"
+echo "TraceOps AI â€” End-to-End GCP + GitHub Actions CD Setup"
 echo "Project: ${PROJECT_ID} | Region: ${REGION} | Repo: ${REPO_FULL}"
 echo "=========================================================="
 
@@ -72,4 +72,4 @@ gh secret set GCP_SERVICE_ACCOUNT --repo "${REPO_FULL}" --body "${SA_EMAIL}"
 gh secret set TRACEOPS_ADMIN_TOKEN --repo "${REPO_FULL}" --body "${ADMIN_TOKEN}"
 
 gh workflow run deploy-cloud-run.yml --repo "${REPO_FULL}" --ref main
-echo "✅ Automated CI/CD triggered! Watch with: gh run watch --repo ${REPO_FULL}"
+echo "âœ… Automated CI/CD triggered! Watch with: gh run watch --repo ${REPO_FULL}"

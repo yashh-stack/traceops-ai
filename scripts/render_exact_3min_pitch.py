@@ -7,7 +7,7 @@ import imageio_ffmpeg
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
-PITCH_DIR = "C:/Users/yashs/Projects/traceops-ai/pitch"
+PITCH_DIR = "/workspace/traceops-ai/pitch"
 DECK_SLIDES_DIR = os.path.join(PITCH_DIR, "deck_slides")
 AUDIO_3M_DIR = os.path.join(PITCH_DIR, "audio_3min")
 CLIPS_3M_DIR = os.path.join(PITCH_DIR, "clips_3min")
