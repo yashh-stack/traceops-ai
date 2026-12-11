@@ -13,6 +13,8 @@ from collections import OrderedDict
 from typing import Any, Dict, Optional, Set, Type
 from pydantic import BaseModel, ValidationError
 
+from traceops.security import redact_payload, redact_string
+
 class Tier1Violation(Exception):
     """Raised when a Tier 1 deterministic check fails."""
     def __init__(self, rule: str, message: str, details: Optional[Dict[str, Any]] = None):
@@ -104,10 +106,11 @@ class DeterministicGuard:
             try:
                 schema_cls.model_validate(arguments)
             except ValidationError as e:
+                safe_err = redact_string(str(e))
                 raise Tier1Violation(
                     rule="schema_validation_error",
-                    message=f"Arguments failed schema validation for tool '{tool_name}': {e}",
-                    details={"tool_name": tool_name, "validation_errors": e.errors()}
+                    message=f"Arguments failed schema validation for tool '{tool_name}': {safe_err}",
+                    details=redact_payload({"tool_name": tool_name, "validation_errors": e.errors()}),
                 ) from e
 
         # Rule 3 & 4: Thread-safe bounded call history + budget ceiling

@@ -60,6 +60,7 @@ Issues = "https://github.com/yashh-stack/traceops-ai/issues"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "-p no:langsmith_plugin"
 

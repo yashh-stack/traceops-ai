@@ -42,6 +42,7 @@ $deployArgs = @(
     "--cpu", "1",
     "--min-instances", "0",
     "--max-instances", "2",
+    "--cpu-boost",
     "--concurrency", "80",
     "--timeout", "30",
     "--set-env-vars=TRACEOPS_ENV=production,TRACEOPS_MODE=enforce,MAX_IDENTICAL_CALLS=3,MAX_COST_USD=0.50,DRIFT_THRESHOLD=0.55,GEMINI_JUDGE_MODEL=gemini-3.5-flash-lite,GEMINI_BASELINE_MODEL=gemini-3.8-flash,TRACEOPS_ADMIN_TOKEN=$AdminToken"

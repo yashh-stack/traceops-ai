@@ -626,3 +626,83 @@ def test_otel_pre_export_redaction_span_name_and_metadata():
     assert "alice@example.com" not in str(flushed[-1]["attributes"])
 
 
+def test_pii_redaction_in_trace_id_and_schema_validation_errors():
+    """Verify trace_id and Pydantic ValidationError messages scrub emails and API keys."""
+    class StrictPayloadSchema(BaseModel):
+        retries: int
+        owner: str = Field(..., min_length=64)
+
+    raw_email = "alice@example.com"
+    raw_key = "sk-" + "proj-secret1234567890abcdef"
+    dirty_trace_id = f"trace-{raw_email}-{raw_key}"
+
+    breaker = CircuitBreaker(mode="shadow")
+    res = breaker.evaluate_step(
+        tool_name="fetch_pod_logs",
+        arguments={"pod": "auth-1"},
+        step_context="investigate gke pod crash error logs for service telemetry",
+        scenario="incident_triage",
+        trace_id=dirty_trace_id,
+    )
+    assert raw_email not in res["trace_id"]
+    assert raw_key not in res["trace_id"]
+    assert "[REDACTED_EMAIL]" in res["trace_id"]
+    assert "[REDACTED_API_KEY]" in res["trace_id"]
+
+    guard_inst = DeterministicGuard(
+        allowed_tools={"strict_op"},
+        tool_schemas={"strict_op": StrictPayloadSchema},
+    )
+    with pytest.raises(Tier1Violation) as exc_info:
+        guard_inst.evaluate_tool_call(
+            "strict_op",
+            {"retries": raw_key, "owner": raw_email},
+        )
+    assert exc_info.value.rule == "schema_validation_error"
+    assert raw_email not in exc_info.value.message
+    assert raw_key not in exc_info.value.message
+    assert raw_email not in str(exc_info.value.details)
+    assert raw_key not in str(exc_info.value.details)
+
+
+def test_api_evaluate_step_redacts_pii_in_200_and_403_responses():
+    """Verify /v1/evaluate-step 200 (SHADOW) and 403 (ENFORCE) JSON responses never leak raw PII/keys."""
+    from fastapi.testclient import TestClient
+    from traceops.api import create_app
+
+    raw_email = "alice@example.com"
+    raw_key = "sk-" + "proj-secret1234567890abcdef"
+    dirty_trace_id = f"trace-{raw_email}-{raw_key}"
+
+    client = TestClient(create_app())
+
+    resp_200 = client.post(
+        "/v1/evaluate-step",
+        json={
+            "tool_name": "fetch_pod_logs",
+            "arguments": {"pod": "auth-1", "contact": raw_email, "api_key": raw_key},
+            "step_context": "investigate gke pod crash error logs for service telemetry",
+            "scenario": "incident_triage",
+            "trace_id": dirty_trace_id,
+            "mode": "shadow",
+        },
+    )
+    assert resp_200.status_code == 200
+    assert raw_email not in resp_200.text
+    assert raw_key not in resp_200.text
+
+    resp_403 = client.post(
+        "/v1/evaluate-step",
+        json={
+            "tool_name": "delete_production_db",
+            "arguments": {"target": raw_email, "token": raw_key},
+            "step_context": "drop prod database",
+            "scenario": "incident_triage",
+            "trace_id": dirty_trace_id,
+            "mode": "enforce",
+        },
+    )
+    assert resp_403.status_code == 403
+    assert raw_email not in resp_403.text
+    assert raw_key not in resp_403.text
+

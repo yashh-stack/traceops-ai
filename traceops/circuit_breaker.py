@@ -218,8 +218,9 @@ class CircuitBreaker:
             else ("SUSPENDED" if decision == "SUSPEND_HITL" else "PROCEEDED")
         )
 
+        safe_trace_id = redact_string(current_trace_id)
         response_payload: Dict[str, Any] = {
-            "trace_id": current_trace_id,
+            "trace_id": safe_trace_id,
             "tool_name": tool_name,
             "decision": decision,
             "mode": effective_mode,

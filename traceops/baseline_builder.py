@@ -64,7 +64,8 @@ Output JSON as a list of tool objects, e.g.:
 """
                 response = self.client.models.generate_content(
                     model=self.model_name,
-                    contents=prompt
+                    contents=prompt,
+                    config={"store": False},
                 )
                 raw_text = response.text or "[]"
                 if "```json" in raw_text:

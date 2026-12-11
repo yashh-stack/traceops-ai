@@ -93,6 +93,7 @@ Return JSON with keys:
                 response = self.client.models.generate_content(
                     model=self.model_name,
                     contents=prompt,
+                    config={"store": False},
                 )
                 raw_text = response.text or "{}"
                 # Clean markdown json fences if any

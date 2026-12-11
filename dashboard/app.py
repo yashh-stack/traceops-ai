@@ -8,24 +8,35 @@ Architectural Invariant:
 Hot path runs synchronously on CPU (<15 ms).
 Async cold path runs via OpenTelemetry + Gemini 3.5 Flash Lite.
 """
-import sys
-import os
-import time
 import json
-import urllib.request
-import urllib.error
+import logging
+import os
+import sys
+import time
+from urllib.parse import urlparse
 
-# Ensure project root is in sys.path
+import httpx
+import streamlit as st
+
+# Ensure project root is in sys.path when invoked via `streamlit run dashboard/app.py`
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-import streamlit as st
-from traceops.circuit_breaker import CircuitBreaker, CircuitBreakerError
-from traceops.otel_exporter import TraceOpsOtelEmitter
-from traceops.async_judge import AsyncJudge
+from traceops.circuit_breaker import CircuitBreaker, CircuitBreakerError  # noqa: E402
+from traceops.otel_exporter import TraceOpsOtelEmitter  # noqa: E402
 
-FASTAPI_URL = os.getenv("FASTAPI_BASE_URL", "http://127.0.0.1:8000")
+logger = logging.getLogger("traceops.dashboard")
+
+
+def _validated_base_url(raw_url: str) -> str:
+    parsed = urlparse(raw_url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(f"Unsupported FASTAPI_BASE_URL scheme: {parsed.scheme!r}")
+    return raw_url.rstrip("/")
+
+
+FASTAPI_URL = _validated_base_url(os.getenv("FASTAPI_BASE_URL", "http://127.0.0.1:8000"))
 ADMIN_TOKEN = os.getenv("TRACEOPS_ADMIN_TOKEN", "")
 
 # Configure Streamlit Page
@@ -107,13 +118,16 @@ if "pending_hitl" not in st.session_state:
 # Helper to check FastAPI proxy health
 def check_fastapi_health() -> tuple[bool, str]:
     try:
-        req = urllib.request.Request(f"{FASTAPI_URL}/health", headers={"User-Agent": "TraceOps-Dashboard"})
-        with urllib.request.urlopen(req, timeout=0.8) as resp:
-            if resp.status == 200:
-                data = json.loads(resp.read().decode("utf-8"))
-                return True, f"ONLINE (Proxy: {data.get('mode', 'enforce').upper()})"
-    except Exception:
-        pass
+        resp = httpx.get(
+            f"{FASTAPI_URL}/health",
+            headers={"User-Agent": "TraceOps-Dashboard"},
+            timeout=0.8,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            return True, f"ONLINE (Proxy: {data.get('mode', 'enforce').upper()})"
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.debug("FastAPI health check unavailable; using in-process mode: %s", exc)
     return False, "IN-PROCESS (Zero-Config Engine)"
 
 fastapi_online, health_label = check_fastapi_health()
@@ -147,15 +161,14 @@ with h_col3:
             headers = {"Content-Type": "application/json"}
             if ADMIN_TOKEN:
                 headers["X-TraceOps-Admin-Key"] = ADMIN_TOKEN
-            req = urllib.request.Request(
-                f"{FASTAPI_URL}/v1/mode?mode={new_mode}",
-                data=b"",
+            httpx.post(
+                f"{FASTAPI_URL}/v1/mode",
+                params={"mode": new_mode},
                 headers=headers,
-                method="POST"
+                timeout=0.8,
             )
-            urllib.request.urlopen(req, timeout=0.8)
-        except Exception:
-            pass
+        except httpx.HTTPError as exc:
+            logger.debug("FastAPI mode sync skipped: %s", exc)
         st.toast(f"Mode switched to: {new_mode.upper()}", icon="🔄")
 
 st.divider()
@@ -166,7 +179,9 @@ with m1:
     st.markdown(f"""
     <div class="metric-card">
         <div class="metric-lbl">Circuit Decision</div>
-        <div class="metric-val status-{st.session_state.last_status.lower()}">{st.session_state.last_status}</div>
+        <div class="metric-val status-{st.session_state.last_status.lower()}">
+            {st.session_state.last_status}
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -207,7 +222,13 @@ with m5:
 st.write("")
 
 # Step Evaluation Engine (FastAPI Proxy first, graceful in-process fallback)
-def dispatch_step_eval(tool_name: str, args: dict, context: str, scenario: str = "incident_triage", cost: float = 0.04):
+def dispatch_step_eval(
+    tool_name: str,
+    args: dict,
+    context: str,
+    scenario: str = "incident_triage",
+    cost: float = 0.04,
+):
     payload = {
         "tool_name": tool_name,
         "arguments": args,
@@ -220,22 +241,19 @@ def dispatch_step_eval(tool_name: str, args: dict, context: str, scenario: str =
 
     if fastapi_online:
         try:
-            req_data = json.dumps(payload).encode("utf-8")
-            req = urllib.request.Request(
+            resp = httpx.post(
                 f"{FASTAPI_URL}/v1/evaluate-step",
-                data=req_data,
-                headers={"Content-Type": "application/json"}
+                json=payload,
+                timeout=2.0,
             )
-            with urllib.request.urlopen(req, timeout=2.0) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
+            res = resp.json()
+            if resp.status_code == 200:
                 record_event(tool_name, res)
                 return
-        except urllib.error.HTTPError as he:
-            err_data = json.loads(he.read().decode("utf-8"))
-            record_event(tool_name, err_data, halted=True)
+            record_event(tool_name, res, halted=True)
             return
-        except Exception:
-            pass
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.debug("FastAPI evaluate-step failed; falling back to in-process breaker: %s", exc)
 
     # In-Process Breaker Fallback
     try:
@@ -378,10 +396,9 @@ with col_left:
         TraceOpsOtelEmitter.get_instance().clear()
         try:
             reset_headers = {"X-TraceOps-Admin-Key": ADMIN_TOKEN} if ADMIN_TOKEN else {}
-            req = urllib.request.Request(f"{FASTAPI_URL}/v1/reset", data=b"", headers=reset_headers, method="POST")
-            urllib.request.urlopen(req, timeout=0.8)
-        except Exception:
-            pass
+            httpx.post(f"{FASTAPI_URL}/v1/reset", headers=reset_headers, timeout=0.8)
+        except httpx.HTTPError as exc:
+            logger.debug("FastAPI reset skipped: %s", exc)
         st.rerun()
 
 with col_right:
@@ -413,9 +430,11 @@ with col_right:
     with st.expander("🔬 Google Cloud & DeepMind Architecture Invariants"):
         st.markdown("""
         - **Invariant**: *"LLMs advise. The deterministic state machine decides."* Zero LLMs on hot path.
-        - **Tier-1**: Exact duplicate hash detector (`< 0.1 ms`), least-privilege allowlist, token/USD budget ceilings.
+        - **Tier-1**: Exact duplicate hash detector (`< 0.1 ms`), least-privilege allowlist,
+          token/USD budget ceilings.
         - **Tier-2**: In-process cosine distance against preloaded pgvector centroids (`< 2.0 ms`).
         - **Tier-3**: Pure deterministic LangGraph arbiter (`ALLOW`, `WARN`, `SUSPEND_HITL`, `HALT`).
-        - **Async Judge**: OpenTelemetry spans scored off critical path by `gemini-3.5-flash-lite` (0 ms user latency).
+        - **Async Judge**: OpenTelemetry spans scored off critical path by `gemini-3.5-flash-lite`
+          (0 ms user latency).
         - **Offline Builder**: Trajectory baselines synthesized via `gemini-3.8-flash`.
         """)
