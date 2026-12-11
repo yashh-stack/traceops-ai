@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "outputDirectory": "out",
+  "env": {
+    "NEXT_PUBLIC_TRACEOPS_API_URL": "https://traceops-ai-engine-5l2wymqnga-el.a.run.app"
+  }
+}
