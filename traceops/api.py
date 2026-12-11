@@ -195,17 +195,21 @@ def create_app(settings: Optional[TraceOpsSettings] = None) -> FastAPI:
         return None
 
     @application.get("/", tags=["System"])
-    def root() -> Dict[str, Any]:
+    def root_index() -> Dict[str, Any]:
         return {
-            "service": "traceops-ai",
             "status": "HEALTHY",
+            "service": "traceops-ai",
             "engine": "deterministic_circuit_breaker",
             "mode": local_store.default_mode,
+            "hot_path_budget_ms": 15.0,
+            "docs_url": "/docs",
             "endpoints": {
                 "health": "/health",
-                "docs": "/docs",
-                "evaluate_step": "/v1/evaluate-step",
                 "summary": "/v1/summary",
+                "evaluate_step": "/v1/evaluate-step",
+                "policy": "/v1/policy",
+                "events": "/v1/events",
+                "simulate_attack": "/v1/simulate-attack",
             },
         }
 
