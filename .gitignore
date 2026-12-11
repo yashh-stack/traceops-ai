@@ -47,7 +47,8 @@ Thumbs.db
 
 # Next.js / Node artifacts
 web/node_modules/
-web/.next/
+web/*.tsbuildinfo
+.next/
 web/out/
 
 .tmp_agentest/
