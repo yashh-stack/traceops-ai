@@ -194,6 +194,21 @@ def create_app(settings: Optional[TraceOpsSettings] = None) -> FastAPI:
             return JSONResponse(status_code=code, content={"error": "ADMIN_AUTH_REQUIRED", "message": msg})
         return None
 
+    @application.get("/", tags=["System"])
+    def root() -> Dict[str, Any]:
+        return {
+            "service": "traceops-ai",
+            "status": "HEALTHY",
+            "engine": "deterministic_circuit_breaker",
+            "mode": local_store.default_mode,
+            "endpoints": {
+                "health": "/health",
+                "docs": "/docs",
+                "evaluate_step": "/v1/evaluate-step",
+                "summary": "/v1/summary",
+            },
+        }
+
     @application.get("/health", tags=["System"])
     def health_check() -> Dict[str, Any]:
         return {
