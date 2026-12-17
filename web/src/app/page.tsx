@@ -401,17 +401,24 @@ export default function HomePage() {
               <p className="mt-2 text-sm text-zinc-300">
                 Direct:{" "}
                 <a
-                  href="mailto:security@traceops.ai"
+                  href="mailto:security@traceopsai.tech"
                   className="font-mono text-emerald-400 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-300"
                 >
-                  security@traceops.ai
+                  security@traceopsai.tech
                 </a>
               </p>
               <p className="mt-2 text-xs text-zinc-400">
-                Licensed under the Apache License, Version 2.0.
+                Licensed under the Apache License, Version 2.0 ·{" "}
+                <a href="/privacy/" className="underline hover:text-zinc-200">
+                  Privacy
+                </a>{" "}
+                ·{" "}
+                <a href="/terms/" className="underline hover:text-zinc-200">
+                  Terms
+                </a>
               </p>
               <p className="mt-1 font-mono text-xs text-zinc-500">
-                Canonical: https://traceops.ai
+                Canonical: https://www.traceopsai.tech
               </p>
             </div>
           </div>

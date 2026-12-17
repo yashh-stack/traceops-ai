@@ -69,6 +69,9 @@ class TraceOpsSettings(BaseSettings):
         default_factory=lambda: [
             "https://traceops.ai",
             "https://www.traceops.ai",
+            "https://traceopsai.tech",
+            "https://www.traceopsai.tech",
+            "https://traceops-ai.vercel.app",
             "http://localhost:3000",
             "http://127.0.0.1:3000",
             "http://localhost:8501",

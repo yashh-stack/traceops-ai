@@ -15,18 +15,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://traceops.ai"),
+  metadataBase: new URL("https://www.traceopsai.tech"),
   title: "TraceOps AI — Deterministic Circuit Breakers for AI Agents",
   description:
     "LLMs advise. The deterministic state machine decides. Sub-millisecond loop interception, budget ceilings, semantic drift detection, and zero-PII OpenTelemetry telemetry.",
   alternates: {
-    canonical: "https://traceops.ai/",
+    canonical: "https://www.traceopsai.tech/",
   },
   openGraph: {
     title: "TraceOps AI — Deterministic Circuit Breakers for AI Agents",
     description:
       "Sub-millisecond CPU circuit breakers (0.0254 ms loop catch, 0.1691 ms Tier 2 p95) with async zero-PII OTLP telemetry.",
-    url: "https://traceops.ai/",
+    url: "https://www.traceopsai.tech/",
     siteName: "TraceOps AI",
     type: "website",
   },

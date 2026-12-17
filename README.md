@@ -10,7 +10,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-OTLP_Cold_Path-black.svg)](https://opentelemetry.io/)
 
-**Live Production Control Plane:** [`https://traceops-ai-engine-5l2wymqnga-el.a.run.app`](https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health) (`asia-south1`, Mumbai)
+**Live Web & Control Plane:** [`https://www.traceopsai.tech`](https://www.traceopsai.tech) | **Cloud Run API:** [`https://traceops-ai-engine-5l2wymqnga-el.a.run.app`](https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health) (`asia-south1`, Mumbai) | **Security:** `security@traceopsai.tech`
 
 ---
 
