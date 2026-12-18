@@ -1,0 +1,49 @@
+name: TraceOps AI 24/7 Smoke & Regression Cron
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  smoke-and-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Live Cloud Run & Vercel Production Endpoints
+        run: |
+          set -euo pipefail
+          curl -fsS https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health | grep -q '"status":"HEALTHY"'
+          curl -fsSI https://www.traceopsai.tech/ | head -n 1
+          curl -fsSI https://www.traceopsai.tech/console/ | head -n 1
+          curl -fsSI https://www.traceopsai.tech/privacy/ | head -n 1
+          curl -fsSI https://www.traceopsai.tech/terms/ | head -n 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Full Pytest Suite & Hot-Path Latency Gate (p95 < 15.0 ms)
+        run: |
+          pytest -v
+          python scripts/run_benchmark.py
+          python -c "import json, sys; d=json.load(open('benchmark_report.json')); p95=d['latency_metrics_ms']['p95']; print(f'Verified p95={p95} ms'); sys.exit(0 if p95 < 15.0 else 1)"
+
+      - name: Optional HITL Webhook Alert on Failure
+        if: failure() && secrets.TRACEOPS_ALERT_WEBHOOK != ''
+        env:
+          WEBHOOK_URL: ${{ secrets.TRACEOPS_ALERT_WEBHOOK }}
+        run: |
+          curl -fsS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"text":"[ALERT] TraceOps AI 24/7 Smoke & Regression Cron FAILED on main."}'
