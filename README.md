@@ -21,23 +21,40 @@
 TraceOps AI is a **synchronous runtime circuit-breaker**—not a passive post-hoc observability dashboard. It sits upstream of LangSmith, Langfuse, Arize, and Splunk, enforcing deterministic `SHADOW -> ENFORCE` policy gates on every agent tool call and exporting OTLP spans asynchronously.
 
 ```mermaid
-flowchart TD
-    subgraph HotPath ["SYNCHRONOUS CPU HOT PATH (<15 ms SLO — Zero LLM Calls)"]
-        A["Agent Tool Call"] --> B["Tier 1: Deterministic Structural & Loop Guard (0.0267 ms)<br/>- Exact State-Hash Loop Interception (97.3% faster than 1 ms)<br/>- USD & Token Spend Ceilings + Cyclic Tool-Call Breaking<br/>- Pydantic v2 Schema + Lexical/Regex PII & Forbidden-Action Gates"]
-        B -->|Pass| C["Tier 2: Semantic Centroid Drift Guard (2.77 ms p50 / 4.73 ms p95)<br/>- Local Quantized CPU Embeddings vs Cached pgvector Centroids<br/>- ROC / Youden's J Thresholding (alpha <= 0.01) + Mahalanobis Distance"]
-        B -->|Violation| D["Deterministic State Machine (SHADOW -> ENFORCE)"]
-        C --> D
-        D -->|SHADOW| E["ALLOW / Log Simulated USD Saved"]
-        D -->|ENFORCE + Violation| F["HALT / SUSPEND_HITL (HTTP 403 / CircuitBreakerError)"]
+flowchart LR
+    classDef edge fill:#0f172a,stroke:#38bdf8,stroke-width:1.5px,color:#f8fafc
+    classDef hot fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5
+    classDef gate fill:#1e293b,stroke:#f59e0b,stroke-width:1.5px,color:#fef3c7
+    classDef cold fill:#1e1b4b,stroke:#818cf8,stroke-width:1.5px,color:#eef2ff
+
+    UI["Vercel Edge + Cloudflare<br/>www.traceopsai.tech"]:::edge --> API["Cloud Run Control Plane<br/>FastAPI v2 + SSE"]:::edge
+    Agent["Production Agent<br/>LangGraph / AutoGen / MCP"]:::edge --> T1
+
+    subgraph HotPath ["SYNCHRONOUS CPU HOT PATH (<15 ms SLO · Zero LLM Calls)"]
+        direction TB
+        T1["Tier 1: Structural & Loop Guard<br/>0.0267 ms · Hash Loop + USD/Token Cap + PII"]:::hot
+        T2["Tier 2: Semantic Drift Guard<br/>2.77 ms p50 / 4.73 ms p95 · Cached pgvector"]:::hot
+        SM{"Deterministic State Machine<br/>SHADOW -> ENFORCE"}:::gate
+        T1 -->|Pass| T2
+        T1 -->|Breach| SM
+        T2 --> SM
+        SM -->|SHADOW| Allow["ALLOW + Log $ Saved"]:::hot
+        SM -->|ENFORCE| Halt["HALT / SUSPEND_HITL (403)"]:::gate
     end
 
+    API <-->|Policy / SSE| SM
+
     subgraph ColdPath ["ASYNCHRONOUS COLD PATH (0 ms Hot-Path Overhead)"]
-        E -.-> G["Non-Blocking OTLP Span Export -> Google Cloud Trace"]
-        F -.-> G
-        G --> H["Async Gemini Flash / Flash-Lite Judge<br/>5-10% Nominal + 100% Tripped Breakers"]
-        H --> I["Gemini Pro Offline Golden-Baseline Synthesis & CUSUM Drift Alarms"]
-        I -.->|Async Sync| C
+        direction TB
+        OTLP["Non-Blocking OTLP Span Export<br/>Google Cloud Trace"]:::cold
+        Judge["Async Gemini Flash / Flash-Lite Judge<br/>5-10% Nominal + 100% Tripped"]:::cold
+        Base["Gemini Pro Golden Baselines<br/>CUSUM Drift + Cloud SQL pgvector"]:::cold
+        OTLP --> Judge --> Base
     end
+
+    Allow -.-> OTLP
+    Halt -.-> OTLP
+    Base -.->|Async Sync| T2
 ```
 
 ---
