@@ -3,7 +3,7 @@ import { CopyCommand } from "@/components/CopyCommand";
 
 const PYPI_PKG = "traceops-ai";
 const LIVE_ENGINE_URL = "https://traceops-ai-engine-5l2wymqnga-el.a.run.app";
-const GITHUB_URL = "https://github.com/traceops-ai";
+const GITHUB_URL = "https://github.com/yashh-stack/traceops-ai";
 
 const TIERS = [
   {

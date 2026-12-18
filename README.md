@@ -56,7 +56,7 @@ flowchart TD
 ## `SHADOW -> ENFORCE` Rollout & Quickstart
 
 ```bash
-git clone https://github.com/traceops-ai/traceops-ai.git
+git clone https://github.com/yashh-stack/traceops-ai.git
 cd traceops-ai
 pip install -e .
 ```

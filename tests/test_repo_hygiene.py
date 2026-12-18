@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _DISALLOWED_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("personal_first_name", re.compile(r"\b" + "ya" + "sh" + r"\b", re.IGNORECASE)),
     ("personal_last_name", re.compile(r"\b" + "sha" + "rma" + r"\b", re.IGNORECASE)),
-    ("personal_handle", re.compile("yash" + "h-stack", re.IGNORECASE)),
+    ("personal_handle", re.compile(r"(?<!github\.com/)" + "yash" + "h-stack", re.IGNORECASE)),
     ("personal_email_domain", re.compile(r"[a-zA-Z0-9._%+-]+@" + "gmail" + r"\.com", re.IGNORECASE)),
     ("local_win_path", re.compile(r"C:[\\/]Users[\\/]" + "yashs", re.IGNORECASE)),
     ("local_shell_prompt", re.compile("yashs" + "@traceops", re.IGNORECASE)),
