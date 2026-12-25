@@ -1,0 +1,72 @@
+name: TraceOps AI — Daily Health & Self-Improvement Loop
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 08:30 IST (03:00 UTC) daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  daily-health-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . pytest ruff
+
+      - name: Run pytest & ruff
+        run: |
+          python -m pytest -q > pytest_out.txt 2>&1 || echo "PYTEST_FAILED=true" >> $GITHUB_ENV
+          python -m ruff check traceops tests > ruff_out.txt 2>&1 || echo "RUFF_FAILED=true" >> $GITHUB_ENV
+          tail -n 3 pytest_out.txt
+
+      - name: Check Cloud Run & Vercel endpoints (with lightweight /health warm-up)
+        id: endpoints
+        run: |
+          curl -sS -o /dev/null https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || true
+          CR_CODE=$(curl -sS -o cr_health.json -w "%{http_code}" https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || echo "000")
+          CR_TIME=$(curl -sS -o /dev/null -w "%{time_total}" https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || echo "0")
+          WEB_CODE=$(curl -sS -o /dev/null -w "%{http_code}" https://www.traceopsai.tech/ || echo "000")
+          echo "cr_code=$CR_CODE" >> $GITHUB_OUTPUT
+          echo "cr_time=$CR_TIME" >> $GITHUB_OUTPUT
+          echo "web_code=$WEB_CODE" >> $GITHUB_OUTPUT
+
+      - name: Write dated daily delta brief
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          mkdir -p ops/daily-briefs
+          cat <<EOF > "ops/daily-briefs/${DATE}.md"
+          # TraceOps AI Daily Delta Brief — ${DATE}
+
+          ## System Health
+          - **Cloud Run (`/health`)**: HTTP ${{ steps.endpoints.outputs.cr_code }} (${{ steps.endpoints.outputs.cr_time }}s)
+          - **Vercel (`www.traceopsai.tech`)**: HTTP ${{ steps.endpoints.outputs.web_code }}
+          - **Pytest**: \`$(tail -n 1 pytest_out.txt)\`
+          - **Competitor Watchlist**: LangSmith, Langfuse, AgentOps, Arize Phoenix, Traceroot
+
+          ## Blockers & Top 3 Revenue Actions
+          1. Clear \`[VERIFY_WITH_YASH]\` fields to submit 5 startup credit applications.
+          2. Send 10 \`SHADOW\` audit DMs from \`ops/gtm-sprint-14d.md\`.
+          3. Run 5 cofounder outreach messages from \`ops/cofounder-profile.md\`.
+          EOF
+
+      - name: Open Draft PR (SHADOW Gate — never auto-merge)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: "ops/daily-brief-${{ github.run_id }}"
+          title: "ops(brief): daily health & delta report"
+          body: "Automated daily health brief (Cloud Run, Vercel, pytest, ruff). Review before merging."
+          draft: true
