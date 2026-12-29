@@ -57,10 +57,8 @@ jobs:
           - **Pytest**: \`$(tail -n 1 pytest_out.txt)\`
           - **Competitor Watchlist**: LangSmith, Langfuse, AgentOps, Arize Phoenix, Traceroot
 
-          ## Blockers & Top 3 Revenue Actions
-          1. Clear \`[VERIFY_WITH_YASH]\` fields to submit 5 startup credit applications.
-          2. Send 10 \`SHADOW\` audit DMs from \`ops/gtm-sprint-14d.md\`.
-          3. Run 5 cofounder outreach messages from \`ops/cofounder-profile.md\`.
+          ## Notes
+          - Review \`cr_health.json\` and \`pytest_out.txt\` in workflow logs.
           EOF
 
       - name: Open Draft PR (SHADOW Gate — never auto-merge)

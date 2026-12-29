@@ -48,6 +48,7 @@ Thumbs.db
 # Next.js / Node artifacts
 web/node_modules/
 web/*.tsbuildinfo
+/ops/
 startup-apps/
 traceops-launch-pack/
 .next/
