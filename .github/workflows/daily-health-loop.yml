@@ -8,11 +8,11 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: write
 
 jobs:
   daily-health-brief:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 

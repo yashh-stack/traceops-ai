@@ -16,8 +16,6 @@
   - Tier-2 drift: `0.91 ms` p50 / `0.998 ms` p95 (`152.33x` faster than `152 ms` GPU SLM baseline)
   - Test Suite: `43/43` pytest passing, zero personal PII in tracked files (`tests/test_repo_hygiene.py` active)
 
-## 3. Upgrade Playbooks (`docs/upgrade/`)
+## 3. Public Technical Docs (`docs/upgrade/`)
 - `docs/upgrade/01_tech_audit.md` — Present
 - `docs/upgrade/02_ui_ux_plan.md` — Present
-- `docs/upgrade/03_pmf_gtm_playbook.md` — Present
-- `docs/upgrade/04_fundraise_cofounder_plan.md` — Pending (Phase 4)
