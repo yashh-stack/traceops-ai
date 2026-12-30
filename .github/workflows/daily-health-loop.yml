@@ -29,42 +29,45 @@ jobs:
 
       - name: Run pytest & ruff
         run: |
-          python -m pytest -q > pytest_out.txt 2>&1 || echo "PYTEST_FAILED=true" >> $GITHUB_ENV
-          python -m ruff check traceops tests > ruff_out.txt 2>&1 || echo "RUFF_FAILED=true" >> $GITHUB_ENV
-          tail -n 3 pytest_out.txt
+          PYTEST_STATUS="PASS"
+          RUFF_STATUS="PASS"
+          python -m pytest -q > "$RUNNER_TEMP/pytest_out.txt" 2>&1 || PYTEST_STATUS="FAIL"
+          python -m ruff check traceops tests > "$RUNNER_TEMP/ruff_out.txt" 2>&1 || RUFF_STATUS="FAIL"
+          echo "pytest_status=$PYTEST_STATUS" >> "$GITHUB_ENV"
+          echo "ruff_status=$RUFF_STATUS" >> "$GITHUB_ENV"
+          tail -n 3 "$RUNNER_TEMP/pytest_out.txt"
 
       - name: Check Cloud Run & Vercel endpoints (with lightweight /health warm-up)
         id: endpoints
         run: |
           curl -sS -o /dev/null https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || true
-          CR_CODE=$(curl -sS -o cr_health.json -w "%{http_code}" https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || echo "000")
+          CR_CODE=$(curl -sS -o "$RUNNER_TEMP/cr_health.json" -w "%{http_code}" https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || echo "000")
           CR_TIME=$(curl -sS -o /dev/null -w "%{time_total}" https://traceops-ai-engine-5l2wymqnga-el.a.run.app/health || echo "0")
           WEB_CODE=$(curl -sS -o /dev/null -w "%{http_code}" https://www.traceopsai.tech/ || echo "000")
-          echo "cr_code=$CR_CODE" >> $GITHUB_OUTPUT
-          echo "cr_time=$CR_TIME" >> $GITHUB_OUTPUT
-          echo "web_code=$WEB_CODE" >> $GITHUB_OUTPUT
+          echo "cr_code=$CR_CODE" >> "$GITHUB_OUTPUT"
+          echo "cr_time=$CR_TIME" >> "$GITHUB_OUTPUT"
+          echo "web_code=$WEB_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Write dated daily delta brief
         run: |
           DATE=$(date -u +%Y-%m-%d)
-          mkdir -p ops/daily-briefs
-          cat <<EOF > "ops/daily-briefs/${DATE}.md"
-          # TraceOps AI Daily Delta Brief — ${DATE}
+          mkdir -p reports/daily-briefs
+          cat <<EOF > "reports/daily-briefs/${DATE}.md"
+          # TraceOps AI Daily Health Brief — ${DATE}
 
           ## System Health
-          - **Cloud Run (`/health`)**: HTTP ${{ steps.endpoints.outputs.cr_code }} (${{ steps.endpoints.outputs.cr_time }}s)
-          - **Vercel (`www.traceopsai.tech`)**: HTTP ${{ steps.endpoints.outputs.web_code }}
-          - **Pytest**: \`$(tail -n 1 pytest_out.txt)\`
-          - **Competitor Watchlist**: LangSmith, Langfuse, AgentOps, Arize Phoenix, Traceroot
-
-          ## Notes
-          - Review \`cr_health.json\` and \`pytest_out.txt\` in workflow logs.
+          - **Cloud Run (\`/health\`)**: HTTP ${{ steps.endpoints.outputs.cr_code }} (${{ steps.endpoints.outputs.cr_time }}s)
+          - **Vercel (\`www.traceopsai.tech\`)**: HTTP ${{ steps.endpoints.outputs.web_code }}
+          - **Pytest**: ${pytest_status} (\`$(tail -n 1 "$RUNNER_TEMP/pytest_out.txt")\`)
+          - **Ruff**: ${ruff_status}
           EOF
+          cat "reports/daily-briefs/${DATE}.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open Draft PR (SHADOW Gate — never auto-merge)
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: "ops/daily-brief-${{ github.run_id }}"
-          title: "ops(brief): daily health & delta report"
+          branch: "reports/daily-brief-${{ github.run_id }}"
+          title: "chore(health): daily health brief"
           body: "Automated daily health brief (Cloud Run, Vercel, pytest, ruff). Review before merging."
+          add-paths: "reports/daily-briefs/*.md"
           draft: true
